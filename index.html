@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glow Diário</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#fdf6f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Glow Diário">
+<meta name="claude:search" content="Um app pessoal de skincare e ioga facial: registra a rotina da manhã e da noite escolhendo os produtos usados, guia exercícios de ioga facial, massagem com gua sha, meditação com respiração guiada, vacuum abdominal, marca dias de musculação, de pular corda e hábitos criados pela própria pessoa, e posturas de ioga para o corpo com cronômetro e guarda uma foto do rosto e uma do corpo por dia. Também acompanha o cabelo: cronograma capilar, dias de lavar e como o cabelo está. Tem galeria, comparação de fotos lado a lado ou com controle deslizante, comentários gerados sobre as fotos, calendário de progresso e sequência de dias. Visual fofo em rosa claro, verde menta e bege, com uma bonequinha chibi de cabelo preto em estilo de figurinha, parecido com apps de rotina de beleza e diário de pele.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carinhoso, leve, um diário de cuidado pessoal
+   IDEA: um nécessaire/caderninho de skincare com abas no rodapé
+   PICTURE: carinha fofa ilustrada que faz cada exercício + a foto do dia
+   COLOUR and TYPE: rosa claro dominante, menta de apoio, bege/creme; Fredoka + Nunito
+   LAYOUT: coluna única estilo celular (máx 560px), cartões arredondados, barra de abas fixa */
+:root{color-scheme:light dark;
+--bg:light-dark(#fdf6f0,#241c1f);--card:light-dark(#ffffff,#31262a);--ink:light-dark(#4b3438,#f6e8ea);--soft:light-dark(#8c6f74,#c9aeb3);
+--pink:light-dark(#f6c9d2,#7a4452);--pink2:light-dark(#fbe3e8,#4a3036);--rose:light-dark(#d9657f,#f19ab0);
+--mint:light-dark(#cfe9d7,#3d5a47);--mint2:light-dark(#e8f5ec,#2d3d32);--green:light-dark(#4f9a6a,#8fd3a6);
+--beige:light-dark(#f3e6d8,#3b3030);--line:light-dark(#f0dcd8,#46373b);--shadow:0 6px 20px light-dark(#e8c3c933,#0006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;margin:0;line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.top .logo{width:44px;height:44px;border-radius:16px;background:var(--pink);display:grid;place-items:center;flex:none}
+.top h1{font-size:26px}.top p{margin:0;color:var(--soft);font-size:14px}
+.status{font-size:13px;color:var(--soft);margin-left:auto;text-align:right}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{font-size:20px;margin-bottom:4px}.sub{color:var(--soft);font-size:14px;margin:0 0 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:11px 18px;min-height:44px;background:var(--rose);color:#fff;font-weight:700}
+.btn.ghost{background:var(--pink2);color:var(--ink)}.btn.mint{background:var(--mint);color:var(--ink)}
+.btn.sm{padding:6px 14px;min-height:36px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.icon{border:0;background:var(--pink2);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:20px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:transparent;border-radius:999px;padding:7px 14px;min-height:40px;font-size:15px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--mint);border-color:var(--green)}
+.chip.p[aria-pressed=true]{background:var(--pink);border-color:var(--rose)}
+.chip small{color:var(--soft);font-weight:400;margin-left:4px}
+input[type=text],input[type=time],select,textarea{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
+textarea{min-height:70px;resize:vertical}
+.hidden{display:none!important}
+.banner{background:var(--pink2);border-radius:18px;padding:12px 14px;margin-bottom:14px;font-size:15px;display:flex;gap:10px;align-items:center}
+.ai{background:var(--mint2);border-radius:16px;padding:12px 14px;margin-top:12px;font-size:15px;white-space:pre-wrap}
+.ai b{display:block;font-family:Fredoka,sans-serif;font-weight:500;margin-bottom:2px}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+</style>
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="16" r="11" fill="#ffe1cf"/><circle cx="9.5" cy="19" r="2.4" fill="#f6a7b6"/><circle cx="20.5" cy="19" r="2.4" fill="#f6a7b6"/><path d="M11 15.5q0 -1.5 0 0M19 15.5q0 -1.5 0 0" stroke="#4b3438" stroke-width="2" stroke-linecap="round"/><path d="M12.5 20q2.5 2 5 0" stroke="#4b3438" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M24 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#8fd3a6"/></svg></div>
+    <div><h1>Glow Diário</h1><p id="hello">Seu cantinho de cuidado</p></div>
+    <div class="status" id="status">carregando…</div>
+  </header>
+
+  <!-- HOJE -->
+  <style>
+  .daynav{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .daynav h2{flex:1;text-align:center;font-size:20px}
+  .streak{display:flex;gap:12px;margin-bottom:14px}
+  .streak div{flex:1;background:var(--card);border-radius:20px;padding:12px;box-shadow:var(--shadow);text-align:center}
+  .streak b{display:block;font-family:Fredoka,sans-serif;font-size:28px;line-height:1.1}
+  .streak span{font-size:13px;color:var(--soft)}
+  .sess{border-radius:24px;padding:16px;margin-bottom:12px}
+  .skin .sess{padding:14px;border-radius:20px;margin-bottom:10px}
+  .skinH{font-size:18px;margin:16px 0 2px}
+  .sess .btn.ghost{background:var(--card)}
+  [data-block]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s,box-shadow .15s}
+  [data-block] textarea,[data-block] input{-webkit-user-select:text;user-select:text}
+  [data-block].pressing{transform:scale(.98)}
+  [data-block].lift{position:relative;z-index:30;transition:none;box-shadow:0 18px 44px light-dark(#c98a9866,#000a);outline:3px dashed var(--rose);outline-offset:-3px}
+  .sess.am{background:var(--pink2)}.sess.pm{background:var(--mint2)}
+  .sess h3{font-size:18px;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .sess h3 .ok{margin-left:auto;font-size:13px;font-family:Nunito;font-weight:700;background:var(--card);border-radius:999px;padding:3px 10px}
+  .slots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+  .slot h3{font-size:16px;margin-bottom:6px}
+  .slot img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;background:var(--beige);display:block;cursor:zoom-in}
+  .slot .row{gap:6px;margin-top:8px}.slot .btn.sm{padding:6px 10px;font-size:13px}
+  .ph-empty{border:2px dashed var(--rose);border-radius:20px;padding:14px 8px;text-align:center;background:var(--pink2);aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .ph-empty .pic{width:64px;height:64px;margin:0 auto}
+  .ph-empty .btn{padding:8px 10px;min-height:40px;font-size:14px}
+  .hair h3{font-size:16px;margin:16px 0 8px}
+  .hab{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .hab:first-of-type{border-top:0}
+  .hab b{display:block;font-size:17px}.hab span{font-size:13px;color:var(--soft)}
+  .hf{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px}.hf input:first-child{text-align:center;font-size:20px}
+  .hab .del{border:0;background:none;color:var(--soft);font-size:13px;padding:0;min-height:0;text-decoration:underline;margin-left:6px}
+  .tick{width:48px;height:48px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:24px;display:grid;place-items:center}
+  .tick[aria-pressed=true]{background:var(--mint);border-color:var(--green)}
+  .tick[aria-pressed=true]::after{content:'✓';font-weight:700;color:var(--ink)}
+  .chip.h[aria-pressed=true]{background:var(--beige);border-color:#c79a6b}
+  .step{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;margin-right:6px;color:#fff}
+  .s-H{background:#6aaed6}.s-N{background:#e3a857}.s-R{background:#c77fb0}
+  </style>
+  <section id="v-hoje" class="view">
+    <div class="daynav">
+      <button class="icon" id="prevDay" aria-label="Dia anterior">‹</button>
+      <h2 id="dayTitle">Hoje</h2>
+      <button class="icon" id="nextDay" aria-label="Próximo dia">›</button>
+    </div>
+    <div id="photoBanner" class="banner hidden"><span>⏰</span><span id="photoBannerTxt"></span></div>
+    <div class="streak">
+      <div><b id="stStreak">0</b><span>dias seguidos</span></div>
+      <div><b id="stPhotos">0</b><span>fotos</span></div>
+      <div><b id="stYoga">0</b><span>min de prática</span></div>
+    </div>
+
+    <div id="blocks">
+    <div class="card" data-block="fotos">
+      <h2>Fotos do dia</h2>
+      <p class="sub" id="photoSub">Tire depois da rotina, sempre com a mesma luz e posição.</p>
+      <div id="photoArea" class="slots"></div>
+      <div id="photoAi"></div>
+    </div>
+
+    <div class="card skin" data-block="pele">
+      <h2>Pele 🧴</h2>
+      <p class="sub">Toque nos produtos que usou em cada rotina.</p>
+    <div class="sess am">
+      <h3>☀️ Rotina da manhã <span class="ok" id="amOk">0 itens</span></h3>
+      <div class="chips" id="amChips"></div>
+      <button class="btn sm ghost" style="margin-top:10px" data-all="am">ver todos os produtos</button>
+    </div>
+    <div class="sess pm">
+      <h3>🌙 Rotina da noite <span class="ok" id="pmOk">0 itens</span></h3>
+      <div class="chips" id="pmChips"></div>
+      <button class="btn sm ghost" style="margin-top:10px" data-all="pm">ver todos os produtos</button>
+    </div>
+      <h3 class="skinH">Anotações da pele</h3>
+      <textarea id="note" placeholder="Como está a pele hoje? (ex.: mais hidratada, uma espinha nova, dormi pouco…)" style="margin-top:8px"></textarea>
+    </div>
+
+
+    <div class="card hair" data-block="cabelo">
+      <h2>Cabelo 💇‍♀️</h2>
+      <p class="sub" id="hairSub"></p>
+      <h3>Cronograma capilar</h3>
+      <div class="chips" id="stepChips"></div>
+      <p class="note" id="stepNext"></p>
+      <h3>Dia de lavar</h3>
+      <button class="chip" id="washBtn" aria-pressed="false">🚿 Lavei hoje</button>
+      <div id="hairProdWrap" class="hidden"><p class="note" style="margin:10px 0 6px">O que usou?</p><div class="chips" id="hairChips"></div></div>
+      <h3>Como está o cabelo?</h3>
+      <div class="chips" id="hairFeelChips"></div>
+      <h3>Anotações do cabelo</h3>
+      <textarea id="hairNote" placeholder="Ex.: testei máscara nova, pontas mais macias, muito frizz com a umidade…"></textarea>
+    </div>
+
+    <div class="card habits" data-block="habitos">
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2>Hábitos do dia</h2><button class="btn sm ghost" id="habNewBtn" style="flex:none">+ Novo hábito</button></div>
+      <p class="sub">Só para você saber o que já fez. 💪</p>
+      <div class="hab">
+        <div><b>🌀 Vacuum</b><span id="vacStreak"></span></div>
+        <button class="btn sm mint" id="vacGo">Fazer agora</button>
+        <button class="tick" id="vacBtn" aria-pressed="false" aria-label="Fiz vacuum hoje"></button>
+      </div>
+      <div class="hab">
+        <div><b>🏋️‍♀️ Musculação</b><span id="gymTxt"></span></div>
+        <button class="tick" id="gymBtn" aria-pressed="false" aria-label="Fiz musculação hoje"></button>
+      </div>
+      <div class="hab">
+        <div><b>🪢 Pular corda</b><span id="ropeTxt"></span></div>
+        <button class="tick" id="ropeBtn" aria-pressed="false" aria-label="Pulei corda hoje"></button>
+      </div>
+      <div id="customHabs"></div>
+      <div id="habForm" class="hidden" style="margin-top:10px">
+        <div class="hf"><input type="text" id="habEmoji" maxlength="4" placeholder="✨" aria-label="Emoji do hábito"><input type="text" id="habName" placeholder="Ex.: Ler 10 páginas, tomar vitamina…" aria-label="Nome do hábito"></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="habAdd">Adicionar</button><button class="btn sm ghost" id="habCancel">Cancelar</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-block="ioga">
+      <h2>Ioga do dia</h2>
+      <p class="sub" id="yogaToday">Nenhuma sessão ainda.</p>
+      <button class="btn mint" data-go="ioga">Começar uma sessão</button>
+    </div>
+    </div>
+    <p class="note" style="text-align:center">Dica: segure um bloco por um instante e arraste para mudar de lugar.</p>
+  </section>
+
+  <!-- IOGA -->
+  <style>
+  .prog{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);margin-bottom:12px}
+  .prog .face{width:90px;height:90px;border-radius:20px;background:var(--pink2)}
+  .prog h3{font-size:18px}.prog p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+  .exlist{list-style:none;padding:0;margin:0}
+  .exlist li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .exlist li:last-child{border:0}
+  .exlist .face{width:56px;height:56px;border-radius:16px;background:var(--mint2)}
+  .face svg,.prog .face svg{width:100%;height:100%;display:block}
+  .exlist b{display:block}.exlist span{font-size:13px;color:var(--soft)}
+  .player{position:fixed;inset:0;background:var(--bg);z-index:50;overflow:auto;padding:16px}
+  .player .in{max-width:520px;margin:0 auto;text-align:center}
+  .stage{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:8px auto 10px}
+  .stage svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+  .stage .face{position:absolute;inset:12%;border-radius:50%;background:var(--pink2);overflow:hidden;transition:transform 1s ease-in-out}
+  .phase{font-family:Fredoka,sans-serif;font-size:26px;color:var(--rose);min-height:34px;margin-top:4px}
+  .face svg{width:100%;height:100%}
+  .bob{animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-3%)}}
+  .timer{font-family:Fredoka,sans-serif;font-size:44px;line-height:1}
+  .steps{text-align:left;background:var(--card);border-radius:20px;padding:12px 16px 12px 34px;margin:14px 0}
+  .steps li{margin:4px 0}
+  .pbar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 4px}
+  .pbar i{display:block;height:100%;background:var(--rose);border-radius:9px;transition:width .3s}
+  .ctrl{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  </style>
+  <section id="v-ioga" class="view hidden">
+    <h2 style="font-size:24px;margin:4px 0 10px">Ioga</h2>
+    <div class="seg" id="yogaSeg" role="group" aria-label="Tipo de ioga" style="margin-bottom:12px">
+      <button aria-pressed="true" data-yk="face">Rosto</button><button aria-pressed="false" data-yk="body">Corpo</button><button aria-pressed="false" data-yk="med">Meditação</button>
+    </div>
+    <p class="sub" id="yogaSub">Escolha um programa. A carinha mostra o movimento e o cronômetro guia você.</p>
+    <div id="progs"></div>
+    <div class="card">
+      <h2 id="exTitle">Todos os exercícios</h2>
+      <p class="sub">Toque em ▶ para fazer só um.</p>
+      <ul class="exlist" id="exlist"></ul>
+    </div>
+    <p class="note" id="yogaNote"></p>
+  </section>
+
+  <div class="player hidden" id="player" role="dialog" aria-modal="true" aria-label="Sessão de ioga facial">
+    <div class="in">
+      <div class="row" style="justify-content:space-between"><button class="icon" id="pClose" aria-label="Fechar">✕</button><span id="pCount" style="color:var(--soft)"></span><span style="width:44px"></span></div>
+      <div class="pbar"><i id="pBar" style="width:0"></i></div>
+      <div class="stage">
+        <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="pRing" cx="50" cy="50" r="46" fill="none" stroke="var(--rose)" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
+        <div class="face bob" id="pFace"></div>
+      </div>
+      <div class="timer" id="pTime">0:30</div>
+      <h2 id="pName" style="font-size:24px;margin-top:8px"></h2>
+      <p class="sub" id="pArea" style="margin:4px 0 0"></p>
+      <div class="phase" id="pPhase"></div>
+      <ol class="steps" id="pSteps"></ol>
+      <div class="ctrl">
+        <button class="icon" id="pPrev" aria-label="Exercício anterior">⏮</button>
+        <button class="btn" id="pPlay" style="min-width:140px">Pausar</button>
+        <button class="icon" id="pNext" aria-label="Próximo exercício">⏭</button>
+      </div>
+      <div id="pDone" class="card hidden" style="margin-top:16px">
+        <h2>Sessão concluída! 🌸</h2>
+        <p class="sub" id="pDoneTxt"></p>
+        <button class="btn" id="pDoneBtn">Voltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOTOS -->
+  <style>
+  .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .cmp figure{margin:0;text-align:center}
+  .cmp img,.slide img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;background:var(--beige);display:block}
+  .cmp figcaption{font-size:13px;color:var(--soft);margin-top:4px}
+  .slide{position:relative;border-radius:18px;overflow:hidden;touch-action:pan-y}
+  .slide .top-img{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+  .slide .top-img img{border-radius:0}
+  .slide .bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 6px #0005}
+  .slide .tag{position:absolute;top:8px;background:#fffd;color:#4b3438;border-radius:999px;padding:2px 10px;font-size:13px}
+  .seg{display:inline-flex;background:var(--pink2);border-radius:999px;padding:4px}
+  .seg button{border:0;background:none;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:700}
+  .seg button[aria-pressed=true]{background:var(--card);box-shadow:var(--shadow)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+  .grid button{border:0;padding:0;background:none;text-align:center}
+  .grid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;background:var(--beige);display:block}
+  .grid span{font-size:12px;color:var(--soft)}
+  .modal{position:fixed;inset:0;background:#0007;z-index:60;display:grid;place-items:center;padding:16px}
+  .modal .box{background:var(--card);border-radius:24px;padding:16px;max-width:480px;width:100%;max-height:92vh;overflow:auto}
+  .modal img{width:100%;border-radius:18px;display:block}
+  </style>
+  <section id="v-fotos" class="view hidden">
+    <h2 style="font-size:24px;margin:4px 0 10px">Minhas fotos</h2>
+    <div class="seg" id="kindSeg" role="group" aria-label="Tipo de foto" style="margin-bottom:14px">
+      <button aria-pressed="true" data-kind="face">Rosto</button><button aria-pressed="false" data-kind="body">Corpo</button>
+    </div>
+    <div class="card" id="cmpCard">
+      <h2>Comparar</h2>
+      <p class="sub">Antes e depois, lado a lado ou deslizando.</p>
+      <div class="cmp" style="margin-bottom:10px">
+        <label>Antes<select id="cmpA"></select></label>
+        <label>Depois<select id="cmpB"></select></label>
+      </div>
+      <div class="seg" id="cmpSeg" role="group" aria-label="Modo de comparação" style="margin-bottom:12px">
+        <button aria-pressed="true" data-mode="side">Lado a lado</button><button aria-pressed="false" data-mode="slide">Deslizar</button>
+      </div>
+      <div id="cmpView"></div>
+      <button class="btn mint hidden" id="cmpAi" style="margin-top:12px">✨ Comentar a evolução</button>
+      <div id="cmpAiOut"></div>
+    </div>
+    <div class="card">
+      <h2>Galeria</h2>
+      <p class="sub" id="galSub"></p>
+      <div class="grid" id="gallery"></div>
+    </div>
+  </section>
+
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-label="Foto">
+    <div class="box">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="mTitle" style="font-size:20px"></h2><button class="icon" id="mClose" aria-label="Fechar">✕</button></div>
+      <img id="mImg" alt="">
+      <div id="mInfo" class="note"></div>
+      <div id="mAi"></div>
+      <div class="row" style="margin-top:12px"><button class="btn mint" id="mComment">✨ Comentar foto</button><button class="btn ghost" id="mGo">Abrir o dia</button><button class="btn ghost" id="mDel">Apagar foto</button></div>
+    </div>
+  </div>
+
+  <!-- PROGRESSO -->
+  <style>
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+  .cal .h{font-size:12px;color:var(--soft);font-weight:700}
+  .cal button{border:0;background:var(--bg);border-radius:14px;aspect-ratio:1;min-height:40px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .cal button.today{outline:2px solid var(--rose)}
+  .cal button.full{background:var(--pink)}
+  .cal .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:28px;min-height:5px;margin-top:2px}
+  .cal .dots i{width:5px;height:5px;border-radius:50%}
+  .k-va{background:#5b8def}.k-gy{background:#4b3438}.k-co{background:#e86f5c}.k-ou{background:#f2c94c}
+  .k-am{background:#f39bb0}.k-pm{background:#7fc79b}.k-yo{background:#c7a0e8}.k-ph{background:#f2b46b}.k-bo{background:#8cc9e6}.k-ha{background:#c79a6b}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin-top:12px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+  .bars .r{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+  .bars .t{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+  .bars .t i{display:block;height:100%;background:var(--green);border-radius:9px}
+  .bars .n{text-align:right;color:var(--soft)}
+  </style>
+  <section id="v-prog" class="view hidden">
+    <h2 style="font-size:24px;margin:4px 0 12px">Progresso</h2>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="icon" id="calPrev" aria-label="Mês anterior">‹</button><h2 id="calTitle" style="font-size:20px"></h2><button class="icon" id="calNext" aria-label="Próximo mês">›</button></div>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span><i class="k-am"></i>manhã</span><span><i class="k-pm"></i>noite</span><span><i class="k-yo"></i>ioga</span><span><i class="k-ph"></i>foto rosto</span><span><i class="k-bo"></i>foto corpo</span><span><i class="k-ha"></i>cabelo</span><span><i class="k-va"></i>vacuum</span><span><i class="k-gy"></i>musculação</span><span><i class="k-co"></i>corda</span><span><i class="k-ou"></i>meus hábitos</span><span>rosa = dia completo</span></div>
+    </div>
+    <div class="card">
+      <h2>Produtos mais usados</h2>
+      <p class="sub">Nos últimos 30 dias.</p>
+      <div class="bars" id="topProd"></div>
+    </div>
+  </section>
+
+  <!-- PRODUTOS / AJUSTES -->
+  <style>
+  .plist{list-style:none;margin:0;padding:0}
+  .plist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .plist li:last-child{border:0}
+  .plist .tg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .add{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px}
+  @media(max-width:420px){.add{grid-template-columns:1fr}}
+  label{font-size:14px;color:var(--soft);font-weight:600;display:block}
+  </style>
+  <section id="v-prod" class="view hidden">
+    <h2 style="font-size:24px;margin:4px 0 12px">Produtos e ajustes</h2>
+    <div class="card">
+      <h2>Meus produtos</h2>
+      <p class="sub">Para o rosto, marque se aparece de manhã ☀️ e/ou à noite 🌙. Produtos de cabelo aparecem no cartão Cabelo.</p>
+      <div class="add">
+        <input type="text" id="newName" placeholder="Nome do produto (ex.: Sérum vitamina C)">
+        <select id="newCat"></select>
+      </div>
+      <button class="btn" id="addProd" style="margin-top:10px">Adicionar produto</button>
+      <ul class="plist" id="plist" style="margin-top:8px"></ul>
+    </div>
+    <div class="card">
+      <h2>Ajustes</h2>
+      <label for="setName">Seu nome</label>
+      <input type="text" id="setName" placeholder="Como quer ser chamada?" style="margin-bottom:12px">
+      <label for="setTime">Horário da foto do dia</label>
+      <input type="time" id="setTime" value="21:00">
+      <p class="note">Depois desse horário, se ainda não tiver foto do dia, o app mostra um lembrete na tela inicial quando você abrir.</p>
+    </div>
+    <div class="card">
+      <h2>Backup 💾</h2>
+      <p class="sub">Suas fotos e registros ficam guardados só neste aparelho. Faça backup de vez em quando e guarde o arquivo (no Drive, por exemplo): ele serve para não perder nada se trocar de celular ou limpar o navegador.</p>
+      <div class="row"><button class="btn" id="bkOut">⬇️ Fazer backup</button><button class="btn ghost" id="bkIn">⬆️ Restaurar backup</button></div>
+      <p class="note" id="bkInfo"></p>
+      <input type="file" id="bkFile" accept="application/json,.json" hidden>
+      <div id="bkConfirm" class="banner hidden" style="margin:12px 0 0;flex-wrap:wrap"><span id="bkConfirmTxt" style="flex:1 1 100%"></span><button class="btn sm" id="bkYes">Sim, restaurar</button><button class="btn sm ghost" id="bkNo">Cancelar</button></div>
+    </div>
+  </section>
+</div>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);box-shadow:0 -4px 20px light-dark(#e8c3c944,#0008);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40;border-radius:22px 22px 0 0}
+.tabs button{flex:1;max-width:112px;border:0;background:none;border-radius:16px;padding:6px 2px;min-height:54px;font-size:12px;font-weight:700;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:20px;line-height:1}
+.tabs button[aria-current=page]{background:var(--pink2);color:var(--ink)}
+.tabs button.mid span{font-size:24px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<nav class="tabs" aria-label="Seções">
+  <button data-go="fotos"><span>📷</span>Fotos</button>
+  <button data-go="ioga"><span>🧘‍♀️</span>Ioga</button>
+  <button data-go="hoje" aria-current="page" class="mid"><span>🌸</span>Hoje</button>
+  <button data-go="prog"><span>📅</span>Progresso</button>
+  <button data-go="prod"><span>🧴</span>Produtos</button>
+</nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileCam" accept="image/*" capture="user" hidden>
+<input type="file" id="fileGal" accept="image/*" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEM=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const fmtDay=k=>{const d=parseKey(k);return d.getDate()+' de '+MES[d.getMonth()]};
+const fmtShort=k=>{const d=parseKey(k);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)};
+const today=()=>keyOf(new Date());
+const uid=()=>Math.random().toString(36).slice(2,9);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+const HAIR_CATS=['Shampoo','Condicionador','Máscara capilar','Leave-in','Óleo capilar','Finalizador','Cabelo: outro'];
+const CATS=['Ferramenta','Limpeza','Tônico','Sérum','Hidratante','Protetor solar','Contorno dos olhos','Esfoliante','Máscara','Óleo','Tratamento','Outro',...HAIR_CATS];
+const isHair=p=>HAIR_CATS.includes(p.cat);
+const GUA={id:'g0',name:'Gua sha',cat:'Ferramenta',am:true,pm:true};
+const HAIR_DEFAULTS=[['Shampoo','Shampoo'],['Condicionador','Condicionador'],['Máscara de hidratação','Máscara capilar'],['Máscara de nutrição','Máscara capilar'],['Máscara de reconstrução','Máscara capilar'],['Leave-in','Leave-in'],['Óleo capilar','Óleo capilar']].map(([name,cat],i)=>({id:'h'+i,name,cat,am:false,pm:false}));
+const STEPS={H:'Hidratação',N:'Nutrição',R:'Reconstrução'};
+const CYCLE=['H','N','H','R'];
+const HAIRFEEL=['frizz','oleoso','seco','pontas secas','queda','brilhoso','macio','com volume','coceira/caspa'];
+const DEFAULT_PRODUCTS=[
+ ['Sabonete facial','Limpeza',1,1],['Tônico','Tônico',1,1],['Sérum vitamina C','Sérum',1,0],['Hidratante','Hidratante',1,1],
+ ['Protetor solar','Protetor solar',1,0],['Demaquilante','Limpeza',0,1],['Sérum noturno','Sérum',0,1],['Creme para olhos','Contorno dos olhos',0,1],
+ ['Esfoliante','Esfoliante',0,0],['Máscara facial','Máscara',0,0]
+].map(([name,cat,am,pm],i)=>({id:'p'+i,name,cat,am:!!am,pm:!!pm}));
+const FEELS=['radiante','hidratada','seca','oleosa','irritada','espinhas','olheiras','sensível','inchada'];
+
+const EX=[
+ {id:'testa',name:'Testa lisinha',area:'Testa',sec:30,f:'up',steps:['Apoie os dedos espalmados na testa, sem apertar.','Olhe para cima arregalando os olhos, sem deixar a testa franzir.','Segure 5 segundos e relaxe. Repita.']},
+ {id:'olhos',name:'Olhar de coruja',area:'Contorno dos olhos',sec:30,f:'wide',steps:['Faça um "C" com indicador e polegar ao redor de cada olho.','Abra bem os olhos, depois aperte suavemente, como se fosse piscar devagar.','Alterne abrir e apertar, com calma.']},
+ {id:'peixe',name:'Carinha de peixe',area:'Bochechas',sec:30,f:'fish',steps:['Sugue as bochechas para dentro.','Tente sorrir mantendo as bochechas sugadas.','Segure 5 segundos, solte e repita.']},
+ {id:'balao',name:'Balão de ar',area:'Bochechas e boca',sec:30,f:'puff',steps:['Encha a boca de ar.','Passe o ar de uma bochecha para a outra devagar.','Depois para cima e para baixo dos lábios.']},
+ {id:'sorriso',name:'Sorriso de gatinho',area:'Bochechas e sulcos',sec:30,f:'smile',steps:['Sorria com os lábios fechados, puxando os cantos para cima.','Sinta as maçãs do rosto subirem.','Segure 10 segundos e relaxe.']},
+ {id:'vogais',name:'Vogais O e U',area:'Boca e lábios',sec:40,f:'o',steps:['Abra a boca formando um "O" bem alongado.','Depois feche em "U", fazendo biquinho para frente.','Alterne O-U devagar, exagerando o movimento.']},
+ {id:'beijo',name:'Beijo para o céu',area:'Pescoço e papada',sec:30,f:'kiss',steps:['Incline a cabeça para trás olhando para o teto.','Faça biquinho como se fosse mandar um beijo para cima.','Segure 5 segundos, volte e repita.']},
+ {id:'mandibula',name:'Mandíbula definida',area:'Mandíbula',sec:30,f:'jaw',steps:['Encoste a ponta da língua no céu da boca.','Abra e feche a boca devagar, mantendo a língua lá.','Sinta a musculatura sob o queixo trabalhar.']},
+ {id:'leao',name:'Cara de leão',area:'Rosto todo',sec:20,f:'lion',steps:['Inspire pelo nariz.','Ao soltar o ar, abra bem a boca, olhos arregalados e língua para fora.','Relaxe tudo e repita 3 vezes.']},
+ {id:'massagem',name:'Massagem relaxante',area:'Têmporas e maxilar',sec:60,f:'relax',steps:['Com as pontas dos dedos, faça círculos leves nas têmporas.','Desça para o maxilar, perto da orelha, e continue os círculos.','Respire fundo e solte os ombros.']},
+ {id:'gs-pescoco',name:'Gua sha: pescoço',area:'Gua sha · pescoço',sec:40,f:'gs-pescoco',steps:['Espalhe óleo ou sérum no rosto e no pescoço para a pedra deslizar.','Segure o gua sha quase deitado na pele, bem inclinado.','Deslize de baixo da orelha até a clavícula, sempre para baixo, 5 vezes de cada lado.']},
+ {id:'gs-mandibula',name:'Gua sha: mandíbula',area:'Gua sha · contorno',sec:60,f:'gs-mandibula',steps:['Encaixe a parte com recorte na linha da mandíbula, no queixo.','Deslize até a orelha com pressão leve, 5 a 8 vezes.','Na metade do tempo, troque de lado.']},
+ {id:'gs-bochechas',name:'Gua sha: bochechas',area:'Gua sha · maçãs do rosto',sec:60,f:'gs-bochechas',steps:['Comece ao lado do nariz, abaixo da maçã do rosto.','Deslize para fora, em direção à orelha, e dê uma leve balançadinha no final.','Repita 5 vezes e troque de lado na metade do tempo.']},
+ {id:'gs-olhos',name:'Gua sha: olhos',area:'Gua sha · olheiras',sec:40,f:'gs-olhos',steps:['Use a parte mais arredondada e pressão bem leve: a pele aqui é fina.','Deslize do canto interno, por baixo do olho, até a têmpora.','Faça 3 a 5 vezes de cada lado.']},
+ {id:'gs-testa',name:'Gua sha: testa',area:'Gua sha · testa',sec:40,f:'gs-testa',steps:['Apoie o gua sha entre as sobrancelhas.','Deslize para cima até a raiz do cabelo, faixa por faixa, até a têmpora.','Termine descendo pela lateral do rosto até o pescoço.']}
+];
+const PROGS=[
+ {id:'rapida',name:'Despertar rápido',desc:'Para a manhã',ids:['testa','olhos','sorriso','balao'],f:'smile'},
+ {id:'completa',name:'Rotina completa',desc:'Todos os exercícios',ids:EX.map(e=>e.id),f:'o'},
+ {id:'contorno',name:'Contorno e papada',desc:'Mandíbula e pescoço',ids:['peixe','beijo','mandibula','vogais'],f:'kiss'},
+ {id:'noite',name:'Relaxar antes de dormir',desc:'Solta a tensão',ids:['leao','olhos','massagem'],f:'relax'},
+ {id:'guasha',name:'Massagem com gua sha',desc:'Desinchar e relaxar',ids:['gs-pescoco','gs-mandibula','gs-bochechas','gs-olhos','gs-testa'],f:'gs-bochechas'}
+];
+EX.forEach(e=>e.kind='face');
+// poses: [cabeça, ombro, quadril, cotoveloE, mãoE, cotoveloD, mãoD, joelhoE, péE, joelhoD, péD, curva da coluna opcional]
+const POSES={
+ montanha:[[50,20],[50,30],[50,56],[45,43],[44,55],[55,43],[56,55],[48,72],[47,88],[52,72],[53,88]],
+ arvore:[[50,24],[50,33],[50,58],[41,13],[50,2],[59,13],[50,2],[50,73],[50,88],[62,66],[51,68]],
+ guerreiro:[[50,24],[50,34],[50,58],[38,36],[26,36],[62,36],[74,36],[66,70],[70,88],[37,73],[26,88]],
+ cachorro:[[30,77],[34,68],[54,46],[29,78],[24,88],[29,78],[24,88],[64,67],[75,88],[64,67],[75,88]],
+ gato:[[24,62],[30,66],[66,66],[30,77],[30,88],[30,77],[30,88],[66,88],[84,88],[66,88],[84,88],[48,52]],
+ vaca:[[24,56],[30,66],[66,66],[30,77],[30,88],[30,77],[30,88],[66,88],[84,88],[66,88],[84,88],[48,76]],
+ crianca:[[38,83],[45,80],[70,78],[32,86],[20,88],[32,86],[20,88],[60,88],[78,88],[60,88],[78,88]],
+ cobra:[[30,56],[35,66],[60,86],[36,77],[38,88],[36,77],[38,88],[72,88],[86,88],[72,88],[86,88],[44,80]],
+ ponte:[[27,84],[35,84],[62,66],[45,88],[56,88],[45,88],[56,88],[76,63],[80,88],[76,63],[80,88]],
+ prancha:[[22,61],[28,66],[56,73],[28,77],[28,88],[28,77],[28,88],[70,80],[84,88],[70,80],[84,88]],
+ borboleta:[[50,48],[50,58],[50,84],[42,72],[49,86],[58,72],[51,86],[30,80],[47,88],[70,80],[53,88]],
+ meditar:[[50,38],[50,48],[50,76],[39,62],[31,76],[61,62],[69,76],[30,80],[54,86],[70,80],[46,86]],
+ vacuum:[[50,20],[50,30],[50,56],[36,40],[45,50],[64,40],[55,50],[48,72],[47,88],[52,72],[53,88]],
+ pinca:[[68,64],[60,68],[40,84],[68,76],[78,84],[68,76],[78,84],[60,86],[80,86],[60,86],[80,86],[46,72]]
+};
+function figure(p){
+ const P=POSES[p],[hd,sh,hp,e1,h1,e2,h2,k1,f1,k2,f2,cv]=P,ol='#2b2022',sk='#f6cdb6',top='#1f1b1d',leg='#3b3337',hair='#1d191b';
+ const L=(a,b,c,col,w)=>'<path d="M'+a+' L'+b+' L'+c+'" stroke="'+ol+'" stroke-width="'+(w+2.4)+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M'+a+' L'+b+' L'+c+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+ const T=(w,col)=>cv?'<path d="M'+sh+' Q'+cv+' '+hp+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"/>':'<path d="M'+sh+' L'+hp+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ // cabeça chibi maior, afastada do ombro na direção da pose
+ const dx=hd[0]-sh[0],dy=hd[1]-sh[1],n=Math.hypot(dx,dy)||1,Hx=+(sh[0]+dx/n*12.5).toFixed(1),Hy=+(sh[1]+dy/n*12.5).toFixed(1);
+ const hb=Math.min(Hy+18,90);
+ const hairBack='<path d="M'+(Hx-10.5)+' '+Hy+'L'+(Hx-9.5)+' '+hb+'Q'+Hx+' '+(hb+3)+' '+(Hx+9.5)+' '+hb+'L'+(Hx+10.5)+' '+Hy+'Z" fill="'+hair+'" stroke="'+ol+'" stroke-width="1.2"/>';
+ const head='<circle cx="'+Hx+'" cy="'+Hy+'" r="10" fill="#fbdcc8" stroke="'+ol+'" stroke-width="1.3"/><path d="M'+(Hx-10.6)+' '+(Hy+1.5)+'a10.6 10.6 0 0 1 21.2 0q-2.5-7-9-7.6q-2 4.6-8 5q-3 .6-4.2 2.6z" fill="'+hair+'" stroke="'+ol+'" stroke-width="1.1"/><path d="M'+(Hx-10.4)+' '+(Hy+1)+'q-.6 7 1.4 12M'+(Hx+10.4)+' '+(Hy+1)+'q.6 7-1.4 12" stroke="'+hair+'" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="'+(Hx-3.8)+'" cy="'+(Hy+2.6)+'" rx="1.7" ry="2.2" fill="'+ol+'"/><ellipse cx="'+(Hx+3.8)+'" cy="'+(Hy+2.6)+'" rx="1.7" ry="2.2" fill="'+ol+'"/><circle cx="'+(Hx-3.2)+'" cy="'+(Hy+1.8)+'" r=".7" fill="#fff"/><circle cx="'+(Hx+4.4)+'" cy="'+(Hy+1.8)+'" r=".7" fill="#fff"/><ellipse cx="'+(Hx-6)+'" cy="'+(Hy+5.6)+'" rx="2" ry="1.2" fill="#f59aac"/><ellipse cx="'+(Hx+6)+'" cy="'+(Hy+5.6)+'" rx="2" ry="1.2" fill="#f59aac"/><path d="M'+(Hx-1.6)+' '+(Hy+6)+'q1.6 1.4 3.2 0" stroke="'+ol+'" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+ const extra=(p==='vacuum'?'<path d="M28 56h9m-3-3 3 3-3 3M72 56h-9m3-3-3 3 3 3" stroke="#6cc08f" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'')+(p==='meditar'?'<circle cx="28" cy="30" r="1.6" fill="#f39bb0"/><circle cx="74" cy="26" r="2" fill="#c7a0e8"/><circle cx="80" cy="44" r="1.4" fill="#8fd3a6"/>':'');
+ return '<svg viewBox="0 0 100 100" aria-hidden="true">'+STK+'<ellipse cx="50" cy="91" rx="44" ry="3" fill="#cfe9d7"/><g filter="url(#stk)">'+hairBack+L(hp,k2,f2,leg,6.5)+L(sh,e2,h2,sk,4.5)+T(15.4,ol)+T(13,top)+L(hp,k1,f1,leg,7)+L(sh,e1,h1,sk,5)+head+'</g>'+extra+'<path d="M88 12l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#8fd3a6"/></svg>';
+}
+const BEX=[
+ {id:'b-montanha',name:'Postura da montanha',area:'Postura e respiração',sec:30,pose:'montanha',steps:['Fique em pé, pés alinhados ao quadril.','Alongue a coluna como se um fio puxasse o topo da cabeça.','Respire fundo pelo nariz, ombros relaxados.']},
+ {id:'b-gatovaca',name:'Gato e vaca',area:'Coluna',sec:45,pose:'gato',alt:'vaca',steps:['Fique de quatro, mãos sob os ombros e joelhos sob o quadril.','Ao inspirar, afunde a barriga e olhe para frente (vaca).','Ao expirar, arredonde as costas e olhe para o umbigo (gato).']},
+ {id:'b-cachorro',name:'Cachorro olhando para baixo',area:'Costas e pernas',sec:40,pose:'cachorro',steps:['Da posição de quatro, eleve o quadril para trás e para cima.','Empurre o chão com as mãos e alongue a coluna.','Pode dobrar um pouco os joelhos; pedale os pés devagar.']},
+ {id:'b-guerreiro',name:'Guerreira II',area:'Pernas e braços',sec:40,pose:'guerreiro',steps:['Abra bem as pernas, pé da frente apontando para frente.','Dobre o joelho da frente sobre o tornozelo.','Braços abertos na altura dos ombros. Na metade do tempo, troque de lado.']},
+ {id:'b-arvore',name:'Árvore',area:'Equilíbrio',sec:40,pose:'arvore',steps:['Apoie o peso em uma perna.','Coloque a sola do outro pé na panturrilha ou na coxa (nunca no joelho).','Mãos para cima ou no peito. Na metade do tempo, troque de lado.']},
+ {id:'b-prancha',name:'Prancha',area:'Abdômen',sec:30,pose:'prancha',steps:['Mãos sob os ombros, corpo em linha reta.','Contraia o abdômen e o bumbum, sem deixar o quadril cair.','Se precisar, apoie os joelhos no chão.']},
+ {id:'b-ponte',name:'Ponte',area:'Glúteos e lombar',sec:30,pose:'ponte',steps:['Deite de barriga para cima, joelhos dobrados e pés no chão.','Eleve o quadril apertando os glúteos.','Segure alguns segundos, desça devagar e repita.']},
+ {id:'b-cobra',name:'Cobra',area:'Peito e coluna',sec:30,pose:'cobra',steps:['Deite de barriga para baixo, mãos ao lado do peito.','Empurre o chão e eleve o peito, cotovelos levemente dobrados.','Ombros longe das orelhas. Desça devagar.']},
+ {id:'b-pinca',name:'Pinça sentada',area:'Posterior das pernas',sec:40,pose:'pinca',steps:['Sente com as pernas esticadas à frente.','Inspire alongando a coluna; ao expirar, incline o tronco para frente.','Vá só até onde for confortável.']},
+ {id:'b-borboleta',name:'Borboleta',area:'Quadril',sec:40,pose:'borboleta',steps:['Sente e junte as solas dos pés, joelhos para os lados.','Segure os pés e alongue a coluna.','Balance os joelhos suavemente, como asas.']},
+ {id:'b-vacuum',name:'Vacuum',area:'Abdômen profundo',sec:20,pose:'vacuum',steps:['Em pé, mãos na cintura, solte todo o ar pela boca.','Sem puxar ar, leve o umbigo para dentro e para cima, como se ele quisesse encostar na coluna.','Segure firme até o fim do tempo e depois solte e respire normalmente.']},
+ {id:'b-pausa',name:'Respire e descanse',area:'Pausa',sec:20,pose:'montanha',hidden:true,steps:['Solte a barriga.','Respire fundo algumas vezes pelo nariz.','Prepare-se para a próxima série.']},
+ {id:'b-crianca',name:'Postura da criança',area:'Relaxamento',sec:60,pose:'crianca',steps:['Sente sobre os calcanhares e incline o tronco à frente.','Testa no chão, braços estendidos à frente.','Respire devagar e solte o corpo.']}
+].map(e=>({...e,kind:'body'}));
+const BPROGS=[
+ {id:'b-vacuum5',name:'Vacuum diário',desc:'5 séries de 20 s com pausas',ids:['b-vacuum','b-pausa','b-vacuum','b-pausa','b-vacuum','b-pausa','b-vacuum','b-pausa','b-vacuum'],pose:'vacuum'},
+ {id:'b-manha',name:'Bom dia, corpo',desc:'Acordar e alongar',ids:['b-montanha','b-gatovaca','b-cachorro','b-guerreiro'],pose:'guerreiro'},
+ {id:'b-forca',name:'Fortalecer',desc:'Abdômen, glúteos e pernas',ids:['b-prancha','b-ponte','b-guerreiro','b-arvore','b-prancha'],pose:'prancha'},
+ {id:'b-alongar',name:'Alongar e relaxar',desc:'Para o fim do dia',ids:['b-gatovaca','b-pinca','b-borboleta','b-crianca'],pose:'borboleta'},
+ {id:'b-completa',name:'Sequência completa',desc:'Todas as posturas',ids:BEX.filter(e=>!e.hidden&&e.id!=='b-vacuum').map(e=>e.id),pose:'arvore'}
+];
+const MEX=[
+ {id:'m-quadrada',name:'Respiração quadrada',area:'Acalmar e focar',sec:128,pose:'meditar',breath:[4,4,4,4],steps:['Sente confortável, coluna alongada, ombros soltos.','Siga o círculo: inspire em 4, segure em 4, expire em 4, segure em 4.','Se a mente fugir, tudo bem: volte para a contagem.']},
+ {id:'m-478',name:'Respiração 4-7-8',area:'Relaxar e dormir',sec:152,pose:'meditar',breath:[4,7,8,0],steps:['Inspire pelo nariz contando 4.','Segure o ar contando 7.','Solte pela boca, devagar, contando 8.']},
+ {id:'m-presenca',name:'Atenção na respiração',area:'Meditação de 5 min',sec:300,pose:'meditar',breath:[5,0,5,0],steps:['Feche os olhos e sinta o ar entrando e saindo.','Não precisa controlar nada: só observe.','Quando um pensamento aparecer, perceba e volte para a respiração.']},
+ {id:'m-corpo',name:'Escaneamento do corpo',area:'Soltar tensões',sec:300,pose:'meditar',breath:[5,0,6,0],steps:['Leve a atenção aos pés e vá subindo devagar: pernas, quadril, barriga, peito.','Em cada parte, perceba se há tensão e solte ao expirar.','Termine no rosto: solte a testa, os olhos e a mandíbula.']},
+ {id:'m-gratidao',name:'Gratidão',area:'Fechar o dia',sec:180,pose:'meditar',breath:[4,0,6,0],steps:['Respire devagar e pense em três coisas boas de hoje.','Sinta cada uma por alguns segundos.','Termine com um sorriso leve. 💗']}
+].map(e=>({...e,kind:'med'}));
+const MPROGS=MEX.map(e=>({id:'mp-'+e.id,name:e.name,desc:e.area,ids:[e.id],pose:'meditar'}));
+const ALLEX=[...EX,...BEX,...MEX],ALLPROGS=[...PROGS,...BPROGS,...MPROGS];
+const exById=id=>ALLEX.find(e=>e.id===id);
+const exPic=x=>x.kind==='face'?face(x.f):figure(x.pose);
+
+const mins=ids=>Math.round(ids.reduce((s,i)=>s+exById(i).sec,0)/60*10)/10;
+
+// carinha fofa: expressões por exercício
+const STK='<defs><filter id="stk" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.2" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+function face(F){
+ const f=F.startsWith('gs-')?'relax':F;
+ const ol='#2b2022',skin='#fbdcc8',sh='#efbfa6',hair='#1d191b',hl='#4a4247',iris='#6b4430',lip='#d9657f',mint='#6cc08f',dress='#1f1b1d';
+ const w=f==='puff'?27:f==='fish'?21.5:24.5,L=50-w,R=50+w;
+ const O=' stroke="'+ol+'" stroke-width="1.5" stroke-linejoin="round"';
+ let s='<svg viewBox="0 0 100 100" aria-hidden="true">'+STK+'<g filter="url(#stk)">';
+ // cabelo de trás, longo e liso
+ s+='<path d="M24 46Q20 18 50 17Q80 18 76 46L80 92Q50 98 20 92Z" fill="'+hair+'"'+O+'/>';
+ // ombros e vestido ombro a ombro
+ s+='<path d="M20 100Q22 85 40 82L60 82Q78 85 80 100Z" fill="'+skin+'"'+O+'/>';
+ s+='<path d="M19 100Q22 90 34 90Q42 93 50 92Q58 93 66 90Q78 90 81 100Z" fill="'+dress+'"'+O+'/><path d="M28 92q4 3 8 0q4 3 8 0q4 3 8 0q4 3 8 0q4 3 8 0" stroke="'+hl+'" stroke-width="1" fill="none"/>';
+ s+='<path d="M44 70v13q6 3 12 0V70" fill="'+sh+'"'+O+'/>';
+ // rosto
+ s+='<path d="M'+L+' 49Q'+L+' 79 50 80Q'+R+' 79 '+R+' 49Q'+R+' 25 50 25Q'+L+' 25 '+L+' 49Z" fill="'+skin+'"'+O+'/>';
+ // mechas laterais na frente
+ s+='<path d="M'+(L-1)+' 46Q'+(L-3)+' 70 '+(L+2)+' 92L'+(L+8)+' 90Q'+(L+3)+' 66 '+(L+5)+' 44Z" fill="'+hair+'"'+O+'/>';
+ s+='<path d="M'+(R+1)+' 46Q'+(R+3)+' 70 '+(R-2)+' 92L'+(R-8)+' 90Q'+(R-3)+' 66 '+(R-5)+' 44Z" fill="'+hair+'"'+O+'/>';
+ // franja de lado (risca à esquerda)
+ s+='<path d="M'+(L-1)+' 48Q'+(L-1)+' 22 50 21Q'+(R+1)+' 22 '+(R+1)+' 48Q'+(R-2)+' 38 66 34Q60 42 48 40Q40 38 38 31Q36 40 '+(L+3)+' 46Z" fill="'+hair+'"'+O+'/>';
+ s+='<path d="M40 25Q50 21 62 24M56 27q6 1 10 6" stroke="'+hl+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+ // sobrancelhas
+ const by=(f==='up'||f==='wide'||f==='lion')?40:43;
+ s+='<path d="M34 '+by+'q4.5-2 9 0M57 '+by+'q4.5-2 9 0" stroke="'+ol+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>';
+ // olhos
+ const eye=(x,big,dy)=>{const rx=big?5.4:4.6,ry=big?6.4:5.6;return '<ellipse cx="'+x+'" cy="52" rx="'+rx+'" ry="'+ry+'" fill="#fff"'+O+'/><ellipse cx="'+x+'" cy="'+(52.6+dy)+'" rx="'+(rx-1.3)+'" ry="'+(ry-1.2)+'" fill="'+iris+'"/><ellipse cx="'+x+'" cy="'+(53+dy)+'" rx="'+(rx-3)+'" ry="'+(ry-3)+'" fill="'+ol+'"/><circle cx="'+(x+1.5)+'" cy="'+(50+dy)+'" r="'+(big?2:1.7)+'" fill="#fff"/><circle cx="'+(x-1.6)+'" cy="'+(55+dy)+'" r=".8" fill="#fff"/><path d="M'+(x-rx-.5)+' '+(52-ry+2)+'Q'+x+' '+(52-ry-1.6)+' '+(x+rx+.5)+' '+(52-ry+2)+'" stroke="'+ol+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'};
+ if(f==='smile')s+='<path d="M35 53q4.5-5 9 0M56 53q4.5-5 9 0" stroke="'+ol+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+ else if(f==='relax')s+='<path d="M35 51q4.5 4.5 9 0M56 51q4.5 4.5 9 0" stroke="'+ol+'" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M35 51.5l-1.8 1.2M65 51.5l1.8 1.2M37 54l-1 1.6M63 54l1 1.6" stroke="'+ol+'" stroke-width="1.2" stroke-linecap="round"/>';
+ else s+=eye(39,f==='wide'||f==='lion',f==='up'?-2:0)+eye(61,f==='wide'||f==='lion',f==='up'?-2:0);
+ s+='<path d="M50 59.5q1 .8 0 1.6" stroke="'+sh+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+ const br=f==='puff'?[7,5,.75]:f==='fish'?[3.5,2.2,.5]:[4.8,2.6,.6];
+ s+='<ellipse cx="'+(L+7)+'" cy="62" rx="'+br[0]+'" ry="'+br[1]+'" fill="#f59aac" opacity="'+br[2]+'"/><ellipse cx="'+(R-7)+'" cy="62" rx="'+br[0]+'" ry="'+br[1]+'" fill="#f59aac" opacity="'+br[2]+'"/>';
+ const M={
+  up:'<path d="M46 67q4 2.5 8 0" stroke="'+ol+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+  wide:'<path d="M46.5 67q3.5 2 7 0" stroke="'+ol+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+  fish:'<ellipse cx="50" cy="67.5" rx="3" ry="4" fill="'+lip+'"'+O+'/><path d="M33 61q2 3 1 6M67 61q-2 3-1 6" stroke="'+sh+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+  puff:'<path d="M45.5 67q4.5 1.5 9 0" stroke="'+lip+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  smile:'<path d="M43 65h14q0 7-7 7t-7-7z" fill="#b84a62"'+O+'/><path d="M46 69.5q4 3 8 0" fill="#f39bb0"/>',
+  o:'<ellipse cx="50" cy="68.5" rx="4" ry="5.6" fill="#b84a62"'+O+'/>',
+  kiss:'<path d="M48 64.5q4 1.5 1 3.5q4 1.5 0 4" stroke="'+lip+'" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  jaw:'<ellipse cx="50" cy="68.5" rx="6" ry="4.5" fill="#b84a62"'+O+'/><path d="M46 69.5q4-3 8 0" stroke="#f39bb0" stroke-width="2" fill="none"/>',
+  lion:'<path d="M42 64h16q0 11-8 11t-8-11z" fill="#b84a62"'+O+'/><path d="M46 71q4 9 8 0z" fill="#f39bb0"/>',
+  relax:'<path d="M46 67q4 2.5 8 0" stroke="'+ol+'" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+ };
+ s+=M[f]+'</g>';
+ const A=(d)=>'<path d="'+d+'" stroke="'+mint+'" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+ const cue={
+  up:A('M12 46v-12m-4 4l4-4 4 4')+A('M88 46v-12m-4 4l4-4 4 4'),
+  wide:A('M22 44l-5-3M21 51h-6M22 58l-5 3')+A('M78 44l5-3M79 51h6M78 58l5 3'),
+  puff:A('M11 62h-6m3-3-3 3 3 3')+A('M89 62h6m-3-3 3 3-3 3'),
+  fish:A('M13 60l5 2-5 2')+A('M87 60l-5 2 5 2'),
+  smile:'<path d="M14 40l1.4 3.2 3.2 1.4-3.2 1.4-1.4 3.2-1.4-3.2-3.2-1.4 3.2-1.4z" fill="#f2c94c"/>',
+  o:A('M50 81v6m-3-3 3 3 3-3'),
+  kiss:'<path d="M78 32q3-4 6 0q3-4 6 0q0 5-6 9q-6-4-6-9z" fill="#f06a86"/>',
+  jaw:A('M88 60v14m-3-3 3 3 3-3m-6-11 3-3 3 3'),
+  lion:A('M12 40l6 4M8 54h7M12 68l6-4')+A('M88 40l-6 4M92 54h-7M88 68l-6-4'),
+  relax:A('M12 44a6 6 0 1 0 6-6m0 0-3-2m3 2-2 3')+A('M88 44a6 6 0 1 1-6-6m0 0 3-2m-3 2 2 3')
+ };
+ const gsTool=(x,y,a)=>'<g transform="translate('+x+' '+y+') rotate('+a+')"><path d="M-10-5Q-10-9-5-8Q0-6 5-8Q10-9 10-5L10 5Q10 9 5 8Q0 6-5 8Q-10 9-10 5Z" fill="#f6bccb" stroke="'+ol+'" stroke-width="1.2"/><path d="M-6-3h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></g>';
+ const GS={
+  'gs-pescoco':A('M41 71v14m-3-3 3 3 3-3')+A('M59 71v14m-3-3 3 3 3-3')+gsTool(80,80,80),
+  'gs-mandibula':A('M53 77Q64 74 71 60m-4 0 4 0 1 4')+gsTool(82,72,-50),
+  'gs-bochechas':A('M56 63Q66 59 73 55m-4-1 4 1-2 3')+gsTool(86,58,-20),
+  'gs-olhos':A('M57 58Q64 57 70 53m-3-1 3 1-1 3')+gsTool(84,44,-25),
+  'gs-testa':A('M42 44V31m-3 3 3-3 3 3')+A('M58 44V31m-3 3 3-3 3 3')+gsTool(82,28,10)
+ };
+ s+=(GS[F]||cue[f]||'')+'</svg>';
+ return s;
+}
+
+// ---------- estado ----------
+let settings={products:[...DEFAULT_PRODUCTS,{...GUA},...HAIR_DEFAULTS],photoTime:'21:00',name:'',hairSeeded:true,guaSeeded:true,habits:[]};
+const days={}; // key -> objeto do dia
+let sel=today(), view='hoje', showAll={am:false,pm:false};
+let db=null,col=null,assets=null,sample=null,ready=false,loadedLive=false;
+const blankDay=k=>({date:k,am:[],pm:[],feel:[],note:'',yoga:[],photo:null,comment:'',body:null,bodyComment:'',hairNote:'',vacuum:false,gym:false,rope:false,hab:[],wash:false,hairP:[],hairStep:[],hairFeel:[]});
+const KINDS={face:{f:'photo',c:'comment',label:'Rosto'},body:{f:'body',c:'bodyComment',label:'Corpo'}};
+let fotoKind='face',yogaKind='face';
+const dayOf=k=>days[k]||blankDay(k);
+
+function setStatus(t){$('#status').textContent=t}
+const saveT={};
+function saveDay(k){
+ days[k]=days[k]||blankDay(k);
+ if(!col){setStatus('sem salvar');return}
+ if(!loadedLive){toast('Ainda carregando seus dados…');return}
+ clearTimeout(saveT[k]);saveT[k]=setTimeout(()=>{
+  setStatus('salvando…');
+  col.doc('d-'+k).set(JSON.parse(JSON.stringify(days[k]))).then(()=>setStatus('salvo ✓')).catch(()=>setStatus('erro ao salvar'));
+ },500);
+}
+function saveSettings(){
+ if(!col){setStatus('sem salvar');return}
+ if(!loadedLive){toast('Ainda carregando seus dados…');return}
+ clearTimeout(saveT.s);saveT.s=setTimeout(()=>{
+  setStatus('salvando…');
+  col.doc('settings').set(JSON.parse(JSON.stringify(settings))).then(()=>setStatus('salvo ✓')).catch(()=>setStatus('erro ao salvar'));
+ },500);
+}
+
+// ---------- navegação ----------
+function go(v){
+ view=v;
+ document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+v));
+ document.querySelectorAll('.tabs button').forEach(b=>{if(b.dataset.go===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ window.scrollTo(0,0);render();
+}
+
+// ---------- HOJE ----------
+const prodById=id=>settings.products.find(p=>p.id===id);
+function renderHoje(){
+ const d=dayOf(sel),t=today();
+ $('#dayTitle').textContent=sel===t?'Hoje, '+fmtDay(sel):sel===addDays(t,-1)?'Ontem, '+fmtDay(sel):SEM[parseKey(sel).getDay()]+', '+fmtDay(sel);
+ $('#nextDay').disabled=sel>=t;
+ $('#hello').textContent=settings.name?'Oi, '+settings.name+' 💕':'Seu cantinho de cuidado';
+ // lembrete
+ const now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());
+ const miss=[!d.photo&&'do rosto',!d.body&&'do corpo'].filter(Boolean);
+ const showB=sel===t&&miss.length&&hm>=settings.photoTime;
+ $('#photoBanner').classList.toggle('hidden',!showB);
+ if(showB)$('#photoBannerTxt').textContent='Já passou das '+settings.photoTime+'. Falta a foto '+miss.join(' e ')+'!';
+ // números
+ $('#stStreak').textContent=streak();
+ $('#stPhotos').textContent=Object.values(days).reduce((n,x)=>n+(x.photo?1:0)+(x.body?1:0),0);
+ $('#stYoga').textContent=Math.round(Object.values(days).reduce((s,x)=>s+(x.yoga||[]).reduce((a,y)=>a+y.min,0),0));
+ // foto
+ $('#photoArea').innerHTML=['face','body'].map(K=>{
+  const p=d[KINDS[K].f],L=KINDS[K].label;
+  if(p)return '<div class="slot"><h3>'+L+'</h3><img alt="Foto '+L.toLowerCase()+'" data-ph="open" data-k="'+K+'" src="'+purl(p.id)+'"><div class="row">'+(sample?'<button class="btn sm mint" data-ph="ai" data-k="'+K+'">✨ Comentar</button>':'')+'<button class="btn sm ghost" data-ph="cam" data-k="'+K+'">Trocar</button></div></div>';
+  return '<div class="slot"><h3>'+L+'</h3><div class="ph-empty"><div class="pic">'+(K==='face'?face('smile'):figure('montanha'))+'</div><button class="btn" data-ph="cam" data-k="'+K+'">📸 Tirar</button><button class="btn ghost" data-ph="gal" data-k="'+K+'">Galeria</button></div></div>';
+ }).join('');
+ const ai=$('#photoAi');ai.innerHTML='';
+ for(const K of['face','body'])if(d[KINDS[K].c]){const el=document.createElement('div');ai.appendChild(el);showAi(el,'Comentário · '+KINDS[K].label,d[KINDS[K].c])}
+ $('#photoSub').textContent='Tire depois da rotina, sempre com a mesma luz e posição. Horário escolhido: '+settings.photoTime+'. Para o corpo, use sempre a mesma roupa e distância.';
+ // rotinas
+ for(const s of['am','pm']){
+  const list=settings.products.filter(p=>!isHair(p)&&(showAll[s]||p[s]||d[s].includes(p.id)));
+  $('#'+s+'Chips').innerHTML=list.length?list.map(p=>'<button class="chip '+(s==='am'?'p':'')+'" data-s="'+s+'" data-p="'+esc(p.id)+'" aria-pressed="'+d[s].includes(p.id)+'">'+esc(p.name)+'</button>').join(''):'<span class="sub">Nenhum produto marcado para esse horário. Toque em "ver todos".</span>';
+  $('#'+s+'Ok').textContent=d[s].length?'✓ '+d[s].length+(d[s].length>1?' itens':' item'):'0 itens';
+  document.querySelector('[data-all="'+s+'"]').textContent=showAll[s]?'mostrar só os do '+(s==='am'?'dia':'noite'):'ver todos os produtos';
+ }
+ // cabelo
+ const before=Object.keys(days).filter(k=>k<sel).sort();
+ const lastWash=d.wash?sel:before.filter(k=>days[k].wash).pop();
+ const daysSince=lastWash?Math.round((parseKey(sel)-parseKey(lastWash))/864e5):null;
+ $('#hairSub').textContent=d.wash?'Lavado '+(sel===t?'hoje':'neste dia')+' ✨':lastWash?'Última lavagem: '+fmtShort(lastWash)+' ('+daysSince+(daysSince===1?' dia':' dias')+' atrás)':'Registre quando lavar o cabelo.';
+ const done=Object.keys(days).filter(k=>k<=sel).sort().flatMap(k=>days[k].hairStep.map(x=>[k,x]));
+ const prevSteps=Object.keys(days).filter(k=>k<sel).sort().flatMap(k=>days[k].hairStep);
+ const nextStep=CYCLE[prevSteps.length%CYCLE.length];
+ $('#stepChips').innerHTML=Object.entries(STEPS).map(([c,n])=>'<button class="chip h" data-step="'+c+'" aria-pressed="'+d.hairStep.includes(c)+'"><span class="step s-'+c+'">'+c+'</span>'+n+(c===nextStep&&!d.hairStep.length?' <small>sugerida</small>':'')+'</button>').join('');
+ const last=done[done.length-1];
+ const nextAfter=CYCLE[(prevSteps.length+d.hairStep.length)%CYCLE.length];
+ $('#stepNext').textContent=(last?'Última etapa: '+STEPS[last[1]]+' em '+fmtShort(last[0])+'. ':'')+'Próxima no ciclo H-N-H-R: '+STEPS[d.hairStep.length?nextAfter:nextStep]+'.';
+ $('#washBtn').setAttribute('aria-pressed',d.wash);
+ $('#hairProdWrap').classList.toggle('hidden',!d.wash);
+ const hp=settings.products.filter(isHair);
+ $('#hairChips').innerHTML=hp.length?hp.map(p=>'<button class="chip h" data-hp="'+esc(p.id)+'" aria-pressed="'+d.hairP.includes(p.id)+'">'+esc(p.name)+'</button>').join(''):'<span class="sub">Adicione produtos de cabelo na aba Produtos.</span>';
+ if(document.activeElement!==$('#hairNote'))$('#hairNote').value=d.hairNote||'';
+ $('#hairFeelChips').innerHTML=HAIRFEEL.map(f=>'<button class="chip h" data-hf="'+f+'" aria-pressed="'+d.hairFeel.includes(f)+'">'+f+'</button>').join('');
+ // hábitos
+ $('#vacBtn').setAttribute('aria-pressed',!!d.vacuum);$('#gymBtn').setAttribute('aria-pressed',!!d.gym);
+ let vs=0,vk=sel;if(!days[vk]?.vacuum)vk=addDays(vk,-1);while(days[vk]?.vacuum){vs++;vk=addDays(vk,-1)}
+ $('#vacStreak').textContent=d.vacuum?'Feito! '+(vs>1?vs+' dias seguidos 🔥':'Primeiro dia da sequência ✨'):vs?vs+(vs>1?' dias seguidos, não quebra hoje!':' dia seguido, bora continuar!'):'Marque quando fizer.';
+ const gw=Object.keys(days).filter(k=>k<=sel&&k>addDays(sel,-7)&&days[k].gym).length;
+ const rw=Object.keys(days).filter(k=>k<=sel&&k>addDays(sel,-7)&&days[k].rope).length;
+ $('#ropeBtn').setAttribute('aria-pressed',!!d.rope);
+ $('#ropeTxt').textContent=(d.rope?'Pulou '+(sel===t?'hoje':'neste dia')+'! ':'')+rw+(rw===1?' vez':' vezes')+' nos últimos 7 dias';
+ $('#customHabs').innerHTML=(settings.habits||[]).map(h=>{const c=Object.keys(days).filter(k=>k<=sel&&k>addDays(sel,-7)&&days[k].hab.includes(h.id)).length;const on=d.hab.includes(h.id);
+  return '<div class="hab"><div><b>'+esc(h.emoji||'✨')+' '+esc(h.name)+'</b><span>'+c+(c===1?' vez':' vezes')+' nos últimos 7 dias</span><button class="del" data-hdel="'+esc(h.id)+'">remover</button></div><button class="tick" data-hab="'+esc(h.id)+'" aria-pressed="'+on+'" aria-label="Fiz '+esc(h.name)+'"></button></div>'}).join('');
+ $('#gymTxt').textContent=(d.gym?'Treinou '+(sel===t?'hoje':'neste dia')+'! ':'')+gw+(gw===1?' treino':' treinos')+' nos últimos 7 dias';
+ // pele
+ if(document.activeElement!==$('#note'))$('#note').value=d.note||'';
+ const y=d.yoga||[];
+ $('#yogaToday').textContent=y.length?y.map(x=>x.name+' ('+x.min+' min)').join(' · '):'Nenhuma sessão ainda. Tem ioga para o rosto e para o corpo.';
+}
+function streak(){
+ const act=k=>{const x=days[k];return x&&(x.am.length||x.pm.length||x.photo||x.body||x.vacuum||x.gym||x.rope||x.hab.length||x.wash||x.hairStep.length||(x.yoga||[]).length)};
+ let k=today(),n=0;if(!act(k))k=addDays(k,-1);
+ while(act(k)){n++;k=addDays(k,-1)}return n;
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-s]');
+ if(c){const d=days[sel]=dayOf(sel),s=c.dataset.s,p=c.dataset.p;d[s]=d[s].includes(p)?d[s].filter(x=>x!==p):[...d[s],p];saveDay(sel);render();return}
+ const f=e.target.closest('[data-feel]');
+ if(f){const d=days[sel]=dayOf(sel),v=f.dataset.feel;d.feel=d.feel.includes(v)?d.feel.filter(x=>x!==v):[...d.feel,v];saveDay(sel);render();return}
+ const a=e.target.closest('[data-all]');
+ if(a){showAll[a.dataset.all]=!showAll[a.dataset.all];render();return}
+ const tg=(attr,field)=>{const el=e.target.closest('['+attr+']');if(!el)return false;const d=days[sel]=dayOf(sel),v=el.getAttribute(attr);d[field]=d[field].includes(v)?d[field].filter(x=>x!==v):[...d[field],v];saveDay(sel);render();return true};
+ if(tg('data-step','hairStep')||tg('data-hp','hairP')||tg('data-hf','hairFeel'))return;
+ const hc=e.target.closest('[data-hab]');if(hc){const d=days[sel]=dayOf(sel),id=hc.dataset.hab;d.hab=d.hab.includes(id)?d.hab.filter(x=>x!==id):[...d.hab,id];saveDay(sel);render();return}
+ const hd=e.target.closest('[data-hdel]');if(hd){if(hd.dataset.arm){settings.habits=settings.habits.filter(h=>h.id!==hd.dataset.hdel);saveSettings();render();toast('Hábito removido')}else{hd.dataset.arm='1';hd.textContent='toque de novo para remover'}return}
+ if(e.target.closest('#habNewBtn')){$('#habForm').classList.remove('hidden');$('#habName').focus();return}
+ if(e.target.closest('#habCancel')){$('#habForm').classList.add('hidden');return}
+ if(e.target.closest('#habAdd')){const n=$('#habName').value.trim();if(!n){$('#habName').focus();return}
+  settings.habits=[...(settings.habits||[]),{id:'c'+uid(),name:n,emoji:$('#habEmoji').value.trim()||'✨'}];$('#habName').value='';$('#habEmoji').value='';
+  $('#habForm').classList.add('hidden');saveSettings();render();toast('Novo hábito ✨');return}
+ const hb=e.target.closest('#vacBtn,#gymBtn,#ropeBtn');if(hb){const d=days[sel]=dayOf(sel),f={vacBtn:'vacuum',gymBtn:'gym',ropeBtn:'rope'}[hb.id];d[f]=!d[f];saveDay(sel);render();return}
+ if(e.target.closest('#vacGo')){const g=BPROGS[0];startSession(g.name,g.ids);return}
+ if(e.target.closest('#washBtn')){const d=days[sel]=dayOf(sel);d.wash=!d.wash;saveDay(sel);render();return}
+ const ph=e.target.closest('[data-ph]');
+ if(ph){const K=ph.dataset.k,a=ph.dataset.ph;
+  if(a==='cam'||a==='gal')pickPhoto(K,a==='cam');
+  else if(a==='open')openModal(sel,K);
+  else if(a==='ai'){const el=document.createElement('div');$('#photoAi').prepend(el);commentPhoto(sel,K,el,ph)}
+  return}
+ const g=e.target.closest('[data-go]');
+ if(g){go(g.dataset.go);return}
+});
+// ---------- reorganizar blocos (segurar e arrastar) ----------
+const blocksEl=$('#blocks');
+function applyOrder(){
+ if(drag)return;const ord=settings.order||[];
+ const cards=[...blocksEl.children],ids=cards.map(c=>c.dataset.block);
+ const want=[...ord.filter(id=>ids.includes(id)),...ids.filter(id=>!ord.includes(id))];
+ if(want.join()===ids.join())return;
+ want.forEach(id=>blocksEl.appendChild(blocksEl.querySelector('[data-block="'+id+'"]')));
+}
+let press=null,drag=null,justDragged=false;
+blocksEl.addEventListener('pointerdown',e=>{
+ if(e.button>0||e.target.closest('textarea,input,select'))return;
+ const card=e.target.closest('[data-block]');if(!card)return;
+ const sx=e.clientX,sy=e.pageY;
+ press={card,x:sx,y:e.clientY,t:setTimeout(()=>{
+  card.classList.remove('pressing');card.classList.add('lift');
+  drag={card,startY:sy};press=null;
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
+ },450)};
+ card.classList.add('pressing');
+});
+function endPress(){if(press){clearTimeout(press.t);press.card.classList.remove('pressing');press=null}}
+document.addEventListener('pointermove',e=>{
+ if(press){if(Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)endPress();return}
+ if(!drag)return;
+ const c=drag.card;
+ if(e.clientY<90)window.scrollBy(0,-12);else if(e.clientY>innerHeight-110)window.scrollBy(0,12);
+ const y=e.pageY;c.style.transform='translateY('+(y-drag.startY)+'px)';
+ const r=c.getBoundingClientRect(),mid=r.top+r.height/2;
+ const prev=c.previousElementSibling,next=c.nextElementSibling;
+ const before=c.offsetTop;
+ if(prev){const pr=prev.getBoundingClientRect();if(mid<pr.top+pr.height/2){blocksEl.insertBefore(c,prev)}}
+ if(next&&c.offsetTop===before){const nr=next.getBoundingClientRect();if(mid>nr.top+nr.height/2){blocksEl.insertBefore(next,c)}}
+ const after=c.offsetTop;if(after!==before){drag.startY+=after-before;c.style.transform='translateY('+(y-drag.startY)+'px)'}
+});
+function endDrag(){
+ endPress();if(!drag)return;
+ const c=drag.card;c.classList.remove('lift');c.style.transform='';drag=null;justDragged=true;setTimeout(()=>justDragged=false,150);
+ settings.order=[...blocksEl.children].map(x=>x.dataset.block);saveSettings();toast('Ordem salva ✨');
+}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+document.addEventListener('click',e=>{if(justDragged){e.stopPropagation();e.preventDefault();justDragged=false}},true);
+blocksEl.addEventListener('contextmenu',e=>{if(press||drag)e.preventDefault()});
+
+$('#note').addEventListener('input',e=>{const d=days[sel]=dayOf(sel);d.note=e.target.value;saveDay(sel)});
+$('#prevDay').onclick=()=>{sel=addDays(sel,-1);render()};
+$('#nextDay').onclick=()=>{if(sel<today()){sel=addDays(sel,1);render()}};
+
+// ---------- fotos ----------
+let pickKind='face';
+function pickPhoto(kind,cam){
+ pickKind=kind;
+ if(!assets){toast('Não foi possível guardar fotos aqui agora.');return}
+ (cam?$('#fileCam'):$('#fileGal')).click();
+}
+async function shrink(file){
+ let src;
+ try{src=await createImageBitmap(file)}catch(_){src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+ const w=src.width,h=src.height,m=1280,r=Math.min(1,m/Math.max(w,h));
+ const cv=document.createElement('canvas');cv.width=Math.round(w*r);cv.height=Math.round(h*r);
+ cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);
+ return await new Promise(res=>cv.toBlob(res,'image/jpeg',.86));
+}
+async function onFile(e){
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!loadedLive){toast('Ainda carregando seus dados…');return}
+ setStatus('enviando foto…');
+ try{
+  const blob=await shrink(f);
+  const up=await assets.upload(blob);
+  const d=days[sel]=dayOf(sel);
+  const F=KINDS[pickKind];const old=d[F.f];
+  d[F.f]={id:up.id,t:Date.now()};d[F.c]='';
+  saveDay(sel);render();toast('Foto salva 💕');
+  if(old&&old.id)assets.delete(old.id).catch(()=>{});
+ }catch(err){setStatus('erro na foto');toast('Não consegui salvar a foto. Tente de novo.')}
+}
+$('#fileCam').addEventListener('change',onFile);$('#fileGal').addEventListener('change',onFile);
+
+function showAi(el,title,txt){el.innerHTML='<div class="ai"><b></b><span></span></div>';el.querySelector('b').textContent=title;el.querySelector('span').textContent=txt}
+async function getBlob(id){return await idbGet('photos',id)}
+const prodNames=ids=>ids.map(i=>prodById(i)?.name).filter(Boolean).join(', ')||'nada registrado';
+async function commentPhoto(k,kind,out,btn){
+ if(!sample)return;const d=dayOf(k),F=KINDS[kind];if(!d[F.f])return;
+ btn.disabled=true;showAi(out,'Olhando sua foto…','');
+ try{
+  const prevK=Object.keys(days).filter(x=>x<k&&days[x][F.f]).sort().pop();
+  const imgs=[await getBlob(d[F.f].id)];
+  if(prevK)imgs.push(await getBlob(days[prevK][F.f].id));
+  const ctx=(prevK?' A segunda imagem é a foto anterior, de '+fmtDay(prevK)+', só para referência.':'');
+  let p;
+  if(kind==='face')p='Você comenta fotos num app pessoal de skincare. A primeira imagem é o rosto da usuária em '+fmtDay(k)+', depois da rotina.'+ctx+
+   '\nRotina da manhã: '+prodNames(d.am)+'. Rotina da noite: '+prodNames(d.pm)+'. Anotação dela sobre a pele: '+(d.note||'nenhuma')+'.'+
+   '\nEscreva em português do Brasil, tom carinhoso e leve, de 3 a 5 frases corridas, sem títulos nem listas. Comente o que dá para notar visualmente (aparência de hidratação, brilho, vermelhidão, textura, olheiras)'+(prevK?' e se algo parece diferente da foto anterior':'')+'. Não faça diagnóstico, não prometa resultados e não comente peso ou formato do rosto. Se a luz ou o ângulo atrapalharem, diga e dê uma dica para a próxima foto. Se algo parecer precisar de atenção, sugira com delicadeza procurar um dermatologista.';
+  else p='Você comenta fotos num app pessoal de bem-estar em que a usuária acompanha sua rotina de exercícios e ioga. A primeira imagem é a foto do corpo dela em '+fmtDay(k)+'.'+ctx+
+   '\nIoga registrada nesse dia: '+((d.yoga||[]).map(y=>y.name).join(', ')||'nenhuma')+'.'+
+   '\nEscreva em português do Brasil, tom carinhoso e encorajador, de 3 a 4 frases corridas, sem títulos nem listas. Comente apenas postura, alinhamento e, se houver foto anterior, diferenças visíveis de postura ou definição muscular. Nunca fale de peso, gordura, medidas ou tamanho do corpo, nunca julgue a aparência e não prometa resultados. Se a luz, a roupa ou o ângulo dificultarem comparar, diga e dê uma dica para manter as fotos parecidas.';
+  const lim=await sample.limits();
+  const r=await sample(p,{images:lim.images?imgs:undefined,modelTier:'default',onText:({text})=>showAi(out,'Comentário · '+F.label,text)});
+  d[F.c]=r.text;days[k]=d;saveDay(k);showAi(out,'Comentário · '+F.label,r.text);
+ }catch(err){showAi(out,'Ops','Não consegui comentar agora'+(err&&err.code==='rate_limited'?' (muitos pedidos, tente daqui a pouco).':'.'))}
+ btn.disabled=false;
+}
+
+$('#hairNote').addEventListener('input',e=>{const d=days[sel]=dayOf(sel);d.hairNote=e.target.value;saveDay(sel)});
+
+let cmpMode='side';
+const FK=()=>KINDS[fotoKind].f;
+function photoKeys(){return Object.keys(days).filter(k=>days[k][FK()]).sort()}
+function renderFotos(){
+ const ks=photoKeys();
+ $('#galSub').textContent=ks.length?ks.length+(ks.length>1?' fotos':' foto')+' de '+KINDS[fotoKind].label.toLowerCase()+' guardadas.':'Suas fotos de '+KINDS[fotoKind].label.toLowerCase()+' vão aparecer aqui.';
+ $('#gallery').innerHTML=ks.length?ks.slice().reverse().map(k=>'<button data-open="'+k+'"><img alt="Foto de '+fmtShort(k)+'" src="'+purl(days[k][FK()].id)+'" loading="lazy"><span>'+fmtShort(k)+'</span></button>').join(''):'<p class="sub">Tire a primeira foto na aba Hoje 📸</p>';
+ $('#cmpCard').classList.toggle('hidden',ks.length<2);
+ if(ks.length<2)return;
+ const a=$('#cmpA'),b=$('#cmpB'),va=a.value,vb=b.value;
+ const opts=ks.map(k=>'<option value="'+k+'">'+fmtShort(k)+'</option>').join('');
+ a.innerHTML=opts;b.innerHTML=opts;
+ a.value=ks.includes(va)?va:ks[0];b.value=ks.includes(vb)?vb:ks[ks.length-1];
+ drawCmp();
+}
+function drawCmp(){
+ const A=$('#cmpA').value,B=$('#cmpB').value;if(!A||!B||!days[A]||!days[B])return;
+ if(!days[A][FK()]||!days[B][FK()])return;const ua=purl(days[A][FK()].id),ub=purl(days[B][FK()].id);
+ const v=$('#cmpView');
+ if(cmpMode==='side'){
+  v.innerHTML='<div class="cmp"><figure><img alt="Antes"><figcaption>'+fmtShort(A)+'</figcaption></figure><figure><img alt="Depois"><figcaption>'+fmtShort(B)+'</figcaption></figure></div>';
+  const im=v.querySelectorAll('img');im[0].src=ua;im[1].src=ub;
+ }else{
+  v.innerHTML='<div class="slide" id="sl"><img alt="Depois"><div class="top-img"><img alt="Antes"></div><div class="bar"></div><span class="tag" style="left:8px">'+fmtShort(A)+'</span><span class="tag" style="right:8px">'+fmtShort(B)+'</span></div><input type="range" min="0" max="100" value="50" id="slR" aria-label="Posição da comparação" style="width:100%;margin-top:10px">';
+  const im=v.querySelectorAll('img');im[0].src=ub;im[1].src=ua;
+  const set=p=>{v.querySelector('.top-img').style.clipPath='inset(0 '+(100-p)+'% 0 0)';v.querySelector('.bar').style.left=p+'%';$('#slR').value=p};
+  $('#slR').oninput=e=>set(+e.target.value);
+  const sl=$('#sl');const mv=e=>{const r=sl.getBoundingClientRect();set(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)))};
+  sl.onpointerdown=e=>{mv(e);sl.setPointerCapture(e.pointerId);sl.onpointermove=mv};
+  sl.onpointerup=()=>{sl.onpointermove=null};
+ }
+ $('#cmpAiOut').innerHTML='';
+}
+$('#cmpA').onchange=drawCmp;$('#cmpB').onchange=drawCmp;
+document.querySelectorAll('#yogaSeg button').forEach(b=>b.onclick=()=>{yogaKind=b.dataset.yk;document.querySelectorAll('#yogaSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+document.querySelectorAll('#cmpSeg button').forEach(b=>b.onclick=()=>{cmpMode=b.dataset.mode;document.querySelectorAll('#cmpSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawCmp()});
+document.querySelectorAll('#kindSeg button').forEach(b=>b.onclick=()=>{fotoKind=b.dataset.kind;document.querySelectorAll('#kindSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#cmpAiOut').innerHTML='';render()});
+$('#cmpAi').onclick=async()=>{
+ if(!sample)return;let A=$('#cmpA').value,B=$('#cmpB').value;if(A===B){toast('Escolha duas datas diferentes');return}
+ if(A>B)[A,B]=[B,A];
+ const out=$('#cmpAiOut'),btn=$('#cmpAi');btn.disabled=true;showAi(out,'Comparando…','');
+ try{
+  const imgs=[await getBlob(days[A][FK()].id),await getBlob(days[B][FK()].id)];
+  const between=Object.keys(days).filter(k=>k>=A&&k<=B);
+  const cnt={};between.forEach(k=>[...days[k].am,...days[k].pm].forEach(i=>cnt[i]=(cnt[i]||0)+1));
+  const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([i,n])=>(prodById(i)?.name||'?')+' ('+n+'x)').join(', ');
+  const yog=between.reduce((n,k)=>n+(days[k].yoga||[]).length,0);
+  const p=fotoKind==='body'?'Você comenta fotos num app pessoal de bem-estar. A primeira imagem é a foto do corpo da usuária em '+fmtDay(A)+' e a segunda em '+fmtDay(B)+'. Nesse período ela registrou '+yog+' sessões de ioga.'+
+   '\nEscreva em português do Brasil, tom carinhoso e encorajador, 4 a 5 frases corridas, sem títulos nem listas: compare postura, alinhamento e diferenças visíveis de definição muscular. Nunca fale de peso, gordura, medidas ou tamanho do corpo, nunca julgue a aparência e não prometa resultados. Seja honesta: se não der para ver diferença ou se luz, roupa e ângulo forem muito diferentes, diga isso. Termine com um incentivo curto.'
+  :'Você comenta fotos num app pessoal de skincare. A primeira imagem é o rosto da usuária em '+fmtDay(A)+' e a segunda em '+fmtDay(B)+'. Nesse período os produtos mais usados foram: '+(top||'não registrado')+'.'+
+   '\nEscreva em português do Brasil, tom carinhoso, 4 a 6 frases corridas, sem títulos nem listas: compare a aparência da pele entre as duas fotos (hidratação aparente, brilho, vermelhidão, textura, manchas visíveis, olheiras). Seja honesta: se não der para ver diferença ou se a luz e o ângulo forem muito diferentes, diga isso. Não faça diagnóstico, não prometa resultados, não comente peso nem formato do rosto. Termine com um incentivo curto.';
+  const lim=await sample.limits();
+  const r=await sample(p,{images:lim.images?imgs:undefined,modelTier:'default',onText:({text})=>showAi(out,'Sua evolução',text)});
+  showAi(out,'Sua evolução',r.text);
+ }catch(err){showAi(out,'Ops','Não consegui comparar agora.')}
+ btn.disabled=false;
+};
+
+// modal
+let mKey=null,mKind='face',delArm=false;
+function openModal(k,kind){
+ mKey=k;mKind=kind||fotoKind;delArm=false;const d=days[k],F=KINDS[mKind];if(!d||!d[F.f])return;
+ $('#mTitle').textContent=F.label+' · '+fmtDay(k);$('#mImg').src=purl(d[F.f].id);
+ const info=[];if(d.am.length)info.push('☀️ '+prodNames(d.am));if(d.pm.length)info.push('🌙 '+prodNames(d.pm));if(d.feel.length)info.push('Pele: '+d.feel.join(', '));
+ $('#mInfo').textContent=info.join(' · ');
+ $('#mAi').innerHTML='';if(d[F.c])showAi($('#mAi'),'Comentário',d[F.c]);
+ $('#mDel').textContent='Apagar foto';$('#mComment').classList.toggle('hidden',!sample);
+ $('#modal').classList.remove('hidden');
+}
+$('#mClose').onclick=()=>$('#modal').classList.add('hidden');
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.add('hidden')};
+$('#mComment').onclick=()=>commentPhoto(mKey,mKind,$('#mAi'),$('#mComment'));
+$('#mGo').onclick=()=>{sel=mKey;$('#modal').classList.add('hidden');go('hoje')};
+$('#mDel').onclick=()=>{
+ if(!delArm){delArm=true;$('#mDel').textContent='Toque de novo para apagar';return}
+ const d=days[mKey],F=KINDS[mKind];const id=d[F.f].id;d[F.f]=null;d[F.c]='';saveDay(mKey);
+ if(assets)assets.delete(id).catch(()=>{});
+ $('#modal').classList.add('hidden');toast('Foto apagada');render();
+};
+$('#gallery').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openModal(b.dataset.open)});
+
+// ---------- IOGA ----------
+function renderIoga(){
+ const body=yogaKind==='body',med=yogaKind==='med',PG=med?MPROGS:body?BPROGS:PROGS,XS=(med?[]:body?BEX:EX).filter(x=>!x.hidden);
+ $('#yogaSub').textContent=med?'Respiração guiada: siga o círculo que cresce quando você inspira e diminui quando expira.':body?'Escolha uma sequência. A bonequinha mostra a postura e o cronômetro guia você.':'Escolha um programa. A carinha mostra o movimento e o cronômetro guia você.';
+ $('#yogaNote').textContent=med?'Se ficar tonta segurando o ar, volte a respirar normalmente.':body?'Use um tapetinho, respeite seus limites e pare se sentir dor. Faça o vacuum de estômago vazio e não faça se estiver grávida, tiver pressão alta, hérnia ou tiver passado por cirurgia abdominal recente. Se tiver lesão ou problema de coluna, confira antes com seu médico.':'Faça os movimentos com suavidade, sem dor. No gua sha, use sempre óleo ou sérum, pressão leve e evite espinhas inflamadas, feridas ou pele irritada. Se tiver problema na mandíbula ou fez procedimento no rosto recentemente, confira antes com seu médico.';
+ document.querySelector('#exlist').closest('.card').classList.toggle('hidden',med);
+ $('#progs').innerHTML=PG.map(p=>'<div class="prog"><div class="face">'+(p.pose?figure(p.pose):face(p.f))+'</div><div><h3>'+p.name+'</h3><p>'+p.desc+(med?'':' · '+p.ids.length+' exercícios')+' · ~'+Math.ceil(mins(p.ids))+' min</p></div><button class="btn" data-prog="'+p.id+'">Iniciar</button></div>').join('');
+ $('#exlist').innerHTML=XS.map(x=>'<li><div class="face">'+exPic(x)+'</div><div><b>'+x.name+'</b><span>'+x.area+' · '+x.sec+' s</span></div><button class="icon" data-ex="'+x.id+'" aria-label="Fazer '+x.name+'">▶</button></li>').join('');
+}
+let P=null;
+function startSession(name,ids){
+ P={name,ids,i:0,left:exById(ids[0]).sec,paused:false,timer:null};
+ $('#player').classList.remove('hidden');$('#pDone').classList.add('hidden');
+ document.querySelector('.ctrl').classList.remove('hidden');
+ showEx();tick();
+}
+function showEx(){
+ const x=exById(P.ids[P.i]);P.left=x.sec;P.ph=0;
+ $('#pFace').innerHTML=exPic(x);$('#pFace').classList.toggle('bob',!x.breath);$('#pFace').style.transform='';$('#pPhase').textContent='';P.bp=null;$('#pName').textContent=x.name;$('#pArea').textContent=x.area;
+ $('#pSteps').innerHTML=x.steps.map(s=>'<li>'+s+'</li>').join('');
+ $('#pCount').textContent=(P.i+1)+' de '+P.ids.length;
+ $('#pBar').style.width=(P.i/P.ids.length*100)+'%';
+ upd();
+}
+function upd(){
+ const x=exById(P.ids[P.i]);
+ $('#pTime').textContent=Math.floor(P.left/60)+':'+pad(P.left%60);
+ if(x.breath){const el=x.sec-P.left,cyc=x.breath.reduce((a,b)=>a+b,0);let t=el%cyc,i=0;while(t>=x.breath[i]){t-=x.breath[i];i++}
+  const lab=['Inspire','Segure','Expire','Segure'][i];$('#pPhase').textContent=lab+' · '+(x.breath[i]-t);
+  if(P.bp!==i){P.bp=i;const fc=$('#pFace');fc.style.transitionDuration=x.breath[i]+'s';fc.style.transform=i===0||i===1?'scale(1.14)':'scale(.9)'}}
+ if(x.alt){const ph=Math.floor((x.sec-P.left)/4)%2;if(ph!==P.ph){P.ph=ph;$('#pFace').innerHTML=figure(ph?x.alt:x.pose)}}
+ $('#pRing').style.strokeDashoffset=String(100-(P.left/x.sec)*100);
+ $('#pPlay').textContent=P.paused?'Continuar':'Pausar';
+}
+function tick(){
+ clearInterval(P.timer);
+ P.timer=setInterval(()=>{if(P.paused)return;P.left--;if(P.left<=0){if(P.i<P.ids.length-1){P.i++;showEx()}else finish()}else upd()},1000);
+}
+function finish(){
+ clearInterval(P.timer);$('#pBar').style.width='100%';$('#pTime').textContent='0:00';
+ const m=mins(P.ids);const k=today();const d=days[k]=dayOf(k);
+ d.yoga=[...(d.yoga||[]),{name:P.name,min:m,kind:exById(P.ids[0]).kind}];if(P.ids.includes('b-vacuum'))d.vacuum=true;saveDay(k);
+ document.querySelector('.ctrl').classList.add('hidden');
+ $('#pDone').classList.remove('hidden');$('#pDoneTxt').textContent=P.name+' · '+m+' min registrados hoje.';
+ const kd=exById(P.ids[0]).kind;$('#pFace').innerHTML=kd==='body'?figure('arvore'):kd==='med'?figure('meditar'):face('smile');$('#pFace').style.transform='';$('#pPhase').textContent='';
+ if(P.ids.includes('b-vacuum'))$('#pDoneTxt').textContent+=' Vacuum de hoje marcado ✓';
+}
+function closePlayer(){if(P)clearInterval(P.timer);P=null;$('#player').classList.add('hidden');render()}
+$('#pPlay').onclick=()=>{P.paused=!P.paused;upd()};
+$('#pNext').onclick=()=>{if(P.i<P.ids.length-1){P.i++;showEx()}else finish()};
+$('#pPrev').onclick=()=>{if(P.i>0)P.i--;showEx()};
+$('#pClose').onclick=closePlayer;$('#pDoneBtn').onclick=closePlayer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(P)closePlayer();$('#modal').classList.add('hidden')}});
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-prog]');if(p){const g=ALLPROGS.find(x=>x.id===p.dataset.prog);startSession(g.name,g.ids);return}
+ const x=e.target.closest('[data-ex]');if(x){const ex=exById(x.dataset.ex);startSession(ex.name,[ex.id])}
+});
+
+// ---------- PROGRESSO ----------
+let calM=new Date();calM.setDate(1);
+function renderProg(){
+ const y=calM.getFullYear(),m=calM.getMonth();
+ $('#calTitle').textContent=MES[m][0].toUpperCase()+MES[m].slice(1)+' '+y;
+ const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),t=today();
+ let h=['D','S','T','Q','Q','S','S'].map(x=>'<div class="h">'+x+'</div>').join('');
+ for(let i=0;i<first;i++)h+='<div></div>';
+ for(let dd=1;dd<=n;dd++){
+  const k=y+'-'+pad(m+1)+'-'+pad(dd),x=days[k];
+  const fl=x?[x.am.length&&'am',x.pm.length&&'pm',(x.yoga||[]).length&&'yo',x.photo&&'ph',x.body&&'bo',(x.wash||x.hairStep.length)&&'ha',x.vacuum&&'va',x.gym&&'gy',x.rope&&'co',x.hab.length&&'ou'].filter(Boolean):[];
+  h+='<button data-day="'+k+'" class="'+(k===t?'today ':'')+(fl.length>=4&&x.photo?'full':'')+'" aria-label="'+dd+' de '+MES[m]+'"'+(k>t?' disabled style="opacity:.4"':'')+'>'+dd+'<span class="dots">'+fl.map(f=>'<i class="k-'+f+'"></i>').join('')+'</span></button>';
+ }
+ $('#cal').innerHTML=h;
+ const from=addDays(t,-29),cnt={};
+ Object.keys(days).filter(k=>k>=from&&k<=t).forEach(k=>[...days[k].am,...days[k].pm,...days[k].hairP].forEach(i=>cnt[i]=(cnt[i]||0)+1));
+ const top=Object.entries(cnt).filter(([i])=>prodById(i)).sort((a,b)=>b[1]-a[1]).slice(0,8),max=top[0]?top[0][1]:1;
+ $('#topProd').innerHTML=top.length?top.map(([i,c])=>'<div class="r"><span>'+esc(prodById(i).name)+'</span><div class="t"><i style="width:'+(c/max*100)+'%"></i></div><span class="n">'+c+'</span></div>').join(''):'<p class="sub">Marque os produtos na aba Hoje para ver aqui.</p>';
+}
+$('#calPrev').onclick=()=>{calM.setMonth(calM.getMonth()-1);render()};
+$('#calNext').onclick=()=>{calM.setMonth(calM.getMonth()+1);render()};
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&!b.disabled){sel=b.dataset.day;go('hoje')}});
+
+// ---------- PRODUTOS ----------
+$('#newCat').innerHTML='<optgroup label="Rosto">'+CATS.filter(c=>!HAIR_CATS.includes(c)).map(c=>'<option>'+c+'</option>').join('')+'</optgroup><optgroup label="Cabelo">'+HAIR_CATS.map(c=>'<option>'+c+'</option>').join('')+'</optgroup>';
+function renderProd(){
+ $('#plist').innerHTML=settings.products.map(p=>'<li><div><b>'+esc(p.name)+'</b><div class="sub" style="margin:0">'+esc(p.cat)+'</div></div><div class="tg">'+(isHair(p)?'<span class="sub" style="margin:0">💇‍♀️</span>':'<button class="chip p sm" data-pt="am" data-pid="'+esc(p.id)+'" aria-pressed="'+p.am+'" aria-label="Manhã">☀️</button><button class="chip sm" data-pt="pm" data-pid="'+esc(p.id)+'" aria-pressed="'+p.pm+'" aria-label="Noite">🌙</button>')+'<button class="icon" style="width:40px;height:40px;font-size:16px" data-pdel="'+esc(p.id)+'" aria-label="Remover '+esc(p.name)+'">🗑</button></div></li>').join('');
+ if(document.activeElement!==$('#setName'))$('#setName').value=settings.name||'';
+ if(document.activeElement!==$('#setTime'))$('#setTime').value=settings.photoTime||'21:00';
+}
+$('#plist').addEventListener('click',e=>{
+ const t=e.target.closest('[data-pt]');
+ if(t){const p=prodById(t.dataset.pid);p[t.dataset.pt]=!p[t.dataset.pt];saveSettings();render();return}
+ const d=e.target.closest('[data-pdel]');
+ if(d){if(d.dataset.arm){settings.products=settings.products.filter(p=>p.id!==d.dataset.pdel);saveSettings();render();toast('Produto removido')}else{d.dataset.arm='1';d.textContent='✓?';d.setAttribute('aria-label','Toque de novo para remover')}}
+});
+$('#addProd').onclick=()=>{
+ const n=$('#newName').value.trim();if(!n){$('#newName').focus();return}
+ const c=$('#newCat').value;const h=new Date().getHours();
+ const hc=HAIR_CATS.includes(c);settings.products=[...settings.products,{id:'p'+uid(),name:n,cat:c,am:!hc&&(c==='Protetor solar'||h<15),pm:!hc&&c!=='Protetor solar'&&h>=15}];
+ $('#newName').value='';saveSettings();render();toast('Adicionado 🧴');
+};
+$('#habName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#habAdd').click()});
+$('#newName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#addProd').click()});
+$('#setName').addEventListener('input',e=>{settings.name=e.target.value.trim();saveSettings();renderHoje()});
+$('#setTime').addEventListener('change',e=>{settings.photoTime=e.target.value||'21:00';saveSettings();render()});
+
+function render(){
+ if(view==='hoje'){applyOrder();renderHoje()}else if(view==='ioga')renderIoga();else if(view==='fotos')renderFotos();else if(view==='prog')renderProg();else{renderProd();renderBackup()}
+}
+render();
+setInterval(()=>{if(view==='hoje'&&document.activeElement!==$('#note')&&document.activeElement!==$('#hairNote'))renderHoje()},60000);
+
+// ---------- armazenamento no aparelho (IndexedDB) ----------
+function applyDoc(id,v){
+ if(id==='settings'){settings={...settings,...v,products:Array.isArray(v.products)?v.products.map(p=>({...p})):settings.products,habits:Array.isArray(v.habits)?v.habits.map(h=>({...h})):[],order:Array.isArray(v.order)?[...v.order]:[]};if(!v.hairSeeded){settings.products=[...settings.products.filter(p=>!/^h\d+$/.test(p.id)),...HAIR_DEFAULTS];settings.hairSeeded=true}if(!v.guaSeeded){if(!settings.products.some(p=>p.id==='g0'))settings.products=[...settings.products,{...GUA}];settings.guaSeeded=true}}
+ else if(id.startsWith('d-')){const k=id.slice(2);days[k]={...blankDay(k),...v,am:[...(v.am||[])],pm:[...(v.pm||[])],feel:[...(v.feel||[])],yoga:(v.yoga||[]).map(y=>({...y})),hab:[...(v.hab||[])],photo:v.photo?{...v.photo}:null,body:v.body?{...v.body}:null,hairP:[...(v.hairP||[])],hairStep:[...(v.hairStep||[])],hairFeel:[...(v.hairFeel||[])]}}
+}
+let IDB=null;
+const idbOpen=()=>new Promise((res,rej)=>{const r=indexedDB.open('glow-diario',1);r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('photos')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(store,mode,fn)=>new Promise((res,rej)=>{const t=IDB.transaction(store,mode),st=t.objectStore(store);const out=fn(st);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const idbPut=(store,k,v)=>tx(store,'readwrite',st=>st.put(v,k));
+const idbGet=(store,k)=>tx(store,'readonly',st=>st.get(k));
+const idbDel=(store,k)=>tx(store,'readwrite',st=>st.delete(k));
+const idbAll=store=>new Promise((res,rej)=>{const out=[];const t=IDB.transaction(store,'readonly');const c=t.objectStore(store).openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out.push([cur.key,cur.value]);cur.continue()}};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)});
+const purlCache={};
+function purl(id){return purlCache[id]||''}
+(async()=>{
+ try{
+  IDB=await idbOpen();
+  col={doc:id=>({set:obj=>idbPut('kv',id,obj)})};
+  assets={
+   upload:async blob=>{const id='f'+Date.now().toString(36)+uid();await idbPut('photos',id,blob);purlCache[id]=URL.createObjectURL(blob);return{id}},
+   delete:async id=>{await idbDel('photos',id);if(purlCache[id])URL.revokeObjectURL(purlCache[id]);delete purlCache[id]}
+  };
+  for(const [k,b] of await idbAll('photos'))purlCache[k]=URL.createObjectURL(b);
+  for(const [k,v] of await idbAll('kv'))applyDoc(k,v);
+  ready=true;loadedLive=true;setStatus('salvo ✓');render();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
+ }catch(err){setStatus('não foi possível salvar neste navegador');render()}
+})();
+
+// ---------- backup ----------
+const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+function renderBackup(){const l=settings.lastBackup;$('#bkInfo').textContent=l?'Último backup: '+fmtShort(l)+'.':'Você ainda não fez nenhum backup.'}
+$('#bkOut').onclick=async()=>{
+ if(!IDB)return;const btn=$('#bkOut');btn.disabled=true;btn.textContent='Preparando…';
+ try{
+  const photos={};for(const [k,b] of await idbAll('photos'))photos[k]=await blobToDataURL(b);
+  const kv={};for(const [k,v] of await idbAll('kv'))kv[k]=v;
+  const name='glow-diario-backup-'+today()+'.json';
+  const file=new File([JSON.stringify({app:'glow-diario',v:1,date:today(),kv,photos})],name,{type:'application/json'});
+  let shared=false;
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Backup Glow Diário'});shared=true}}catch(e){if(e&&e.name==='AbortError'){btn.disabled=false;btn.textContent='⬇️ Fazer backup';return}}
+  if(!shared){const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  settings.lastBackup=today();saveSettings();renderBackup();toast('Backup pronto 💾');
+ }catch(e){toast('Não consegui gerar o backup.')}
+ btn.disabled=false;btn.textContent='⬇️ Fazer backup';
+};
+let bkArm=null;
+$('#bkIn').onclick=()=>$('#bkFile').click();
+$('#bkFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const data=JSON.parse(await f.text());if(data.app!=='glow-diario'||!data.kv)throw 0;
+  bkArm=data;$('#bkConfirm').classList.remove('hidden');
+  $('#bkConfirmTxt').textContent='Backup de '+(data.date?fmtShort(data.date):'?')+' com '+Object.keys(data.photos||{}).length+' fotos. Restaurar vai substituir tudo o que está neste aparelho.';
+ }catch(_){toast('Esse arquivo não é um backup do Glow Diário.')}
+});
+$('#bkNo').onclick=()=>{bkArm=null;$('#bkConfirm').classList.add('hidden')};
+$('#bkYes').onclick=async()=>{
+ if(!bkArm||!IDB)return;const data=bkArm;$('#bkYes').disabled=true;$('#bkYes').textContent='Restaurando…';
+ try{
+  await tx('kv','readwrite',st=>st.clear());await tx('photos','readwrite',st=>st.clear());
+  for(const [k,v] of Object.entries(data.kv))await idbPut('kv',k,v);
+  for(const [k,u] of Object.entries(data.photos||{})){const b=await (await fetch(u)).blob();await idbPut('photos',k,b)}
+  location.reload();
+ }catch(e){toast('Não consegui restaurar.');$('#bkYes').disabled=false;$('#bkYes').textContent='Sim, restaurar'}
+};
+}
+</script>
+</body>
+</html>
