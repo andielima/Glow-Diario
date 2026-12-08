@@ -19,10 +19,3 @@ Como os dados ficam no aparelho, faça backup de vez em quando na aba **Produtos
 - **⬇️ Fazer backup** gera um arquivo `.json` com todos os registros e fotos. Guarde em um lugar seguro (Google Drive, por exemplo).
 - **⬆️ Restaurar backup** carrega esse arquivo em outro celular ou depois de limpar o navegador.
 
-## Como publicar no GitHub Pages
-
-1. Crie um repositório (por exemplo, `glow-diario`).
-2. Envie os arquivos `index.html`, `manifest.webmanifest`, `icon-192.png` e `icon-512.png` (botão **Add file → Upload files**).
-3. Vá em **Settings → Pages**, em **Source** escolha **Deploy from a branch**, branch `main` e pasta `/ (root)`, e salve.
-4. Em alguns minutos o site estará em `https://SEU-USUARIO.github.io/glow-diario/`.
-5. No celular, abra esse endereço e use **Adicionar à tela inicial** para usar como app.
